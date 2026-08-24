@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>تقرير الحضور الأسبوعي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Amiri', 'Times New Roman', serif;
+      direction: rtl;
+      text-align: right;
+      font-size: 11px;
+      color: #000;
+      background: #fff;
+      padding: 10px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 10px;
+      border-bottom: 3px double #333;
+      padding-bottom: 8px;
+    }
+    .header .uni-name { font-size: 22px; font-weight: bold; color: #1a5276; }
+    .header .report-title { font-size: 18px; font-weight: bold; margin-top: 4px; }
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .filters-bar span.chip {
+      background: #eaf2f8;
+      border: 1px solid #aed6f1;
+      border-radius: 12px;
+      padding: 2px 10px;
+      color: #1a5276;
+      font-weight: bold;
+    }
+    .week-banner {
+      background: #1a5276;
+      color: #fff;
+      text-align: center;
+      padding: 7px 12px;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 3px;
+      margin: 12px 0 4px 0;
+    }
+    .term-info {
+      text-align: center;
+      font-size: 11px;
+      color: #555;
+      margin-bottom: 10px;
+    }
+    .cohort-title {
+      background: #d4e6f1;
+      color: #1a5276;
+      padding: 4px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-top: 12px;
+      border-right: 4px solid #1a5276;
+      page-break-after: avoid;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 3px;
+      font-size: 10px;
+    }
+    th, td {
+      border: 1px solid #999;
+      padding: 3px 5px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    th { background: #e8e8e8; font-weight: bold; }
+    td.course-name { text-align: right; min-width: 150px; font-weight: bold; }
+    td.instructor-name { text-align: right; min-width: 120px; }
+    td.notes { text-align: right; min-width: 120px; }
+    tr:nth-child(even) { background: #f9f9f9; }
+    .status-present { color: #1e8449; font-weight: bold; }
+    .status-absent { color: #c0392b; font-weight: bold; }
+    .status-late { color: #b9770e; font-weight: bold; }
+    .status-excused { color: #6c3483; font-weight: bold; }
+    .no-records { color: #999; font-style: italic; }
+    .summary-title {
+      background: #117a65;
+      color: #fff;
+      padding: 4px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-top: 10px;
+      border-radius: 2px;
+      page-break-after: avoid;
+    }
+    .grand-totals {
+      margin-top: 15px;
+      page-break-inside: avoid;
+    }
+    .footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 11px;
+      color: #666;
+      border-top: 1px solid #ccc;
+      padding-top: 8px;
+    }
+    @media print {
+      body { padding: 0; }
+      .cohort-section { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="uni-name">{{university.name_ar}}</div>
+    <div class="report-title">تقرير الحضور الأسبوعي</div>
+    <div class="filters-bar">
+      {{#if filters.college_name}}<span class="chip">الكلية: {{filters.college_name}}</span>{{/if}}
+      {{#if filters.dept_name}}<span class="chip">القسم: {{filters.dept_name}}</span>{{/if}}
+      {{#if filters.level_label}}<span class="chip">{{filters.level_label}}</span>{{/if}}
+      {{#if filters.cohort_name}}<span class="chip">الدفعة: {{filters.cohort_name}}</span>{{/if}}
+      <span class="chip">العام الدراسي: {{term.year_name_ar}}</span>
+      <span class="chip">الفصل الدراسي: {{term.name_ar}}</span>
+    </div>
+  </div>
+
+  <div class="week-banner">
+    الأسبوع {{week.week_number}} من {{total_weeks}} &mdash; من {{week.date_from}} إلى {{week.date_to}}
+  </div>
+  <div class="term-info">
+    مدة الفصل الدراسي: من {{term.start_date}} إلى {{term.end_date}} ({{total_weeks}} أسبوعاً)
+  </div>
+
+  {{#each cohorts}}
+  <div class="cohort-section">
+    <div class="cohort-title">الدفعة: {{name}} &mdash; {{dept_name_ar}} (المستوى {{level_number}})</div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>المقرر</th>
+          <th>الرمز</th>
+          <th>الأستاذ</th>
+          <th>مساعد التدريس</th>
+          <th>التاريخ</th>
+          <th>اليوم</th>
+          <th>الحالة</th>
+          <th>ملاحظات</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each courses}}
+        {{#if records.length}}
+        {{#each records}}
+        <tr>
+          {{#if @first}}
+          <td class="course-name" rowspan="{{../records.length}}">{{../course_name_en}}</td>
+          <td rowspan="{{../records.length}}">{{../course_code}}</td>
+          <td class="instructor-name" rowspan="{{../records.length}}">{{../instructor}}</td>
+          <td rowspan="{{../records.length}}">{{#if ../ta}}{{../ta}}{{else}}-{{/if}}</td>
+          {{/if}}
+          <td>{{date}}</td>
+          <td>{{day_name}}</td>
+          <td><span class="status-{{status}}">{{status_label}}</span></td>
+          <td class="notes">{{notes}}</td>
+        </tr>
+        {{/each}}
+        {{else}}
+        <tr>
+          <td class="course-name">{{course_name_en}}</td>
+          <td>{{course_code}}</td>
+          <td class="instructor-name">{{instructor}}</td>
+          <td>{{#if ta}}{{ta}}{{else}}-{{/if}}</td>
+          <td colspan="4" class="no-records">لا يوجد سجل حضور لهذا الأسبوع</td>
+        </tr>
+        {{/if}}
+        {{/each}}
+      </tbody>
+    </table>
+
+    <div class="summary-title">ملخص حضور الدفعة {{name}} للأسبوع</div>
+    <table>
+      <thead>
+        <tr>
+          <th>المقرر</th>
+          <th>حاضر</th>
+          <th>غائب</th>
+          <th>متأخر</th>
+          <th>بعذر</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each courses}}
+        <tr>
+          <td class="course-name">{{course_name_en}} ({{course_code}})</td>
+          <td>{{summary.present}}</td>
+          <td>{{summary.absent}}</td>
+          <td>{{summary.late}}</td>
+          <td>{{summary.excused}}</td>
+        </tr>
+        {{/each}}
+        <tr style="background:#eaf2f8;font-weight:bold">
+          <td>الإجمالي</td>
+          <td>{{totals.present}}</td>
+          <td>{{totals.absent}}</td>
+          <td>{{totals.late}}</td>
+          <td>{{totals.excused}}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  {{/each}}
+
+  {{#unless cohorts.length}}
+  <div style="text-align:center;padding:30px;color:#999;font-size:14px">
+    لا توجد دفعات مطابقة للفلاتر المحددة
+  </div>
+  {{/unless}}
+
+  {{#if cohorts.length}}
+  <div class="grand-totals">
+    <div class="summary-title">الإجمالي العام لجميع الدفعات</div>
+    <table>
+      <thead>
+        <tr>
+          <th>عدد السجلات</th>
+          <th>حاضر</th>
+          <th>غائب</th>
+          <th>متأخر</th>
+          <th>بعذر</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="font-weight:bold">
+          <td>{{grandTotals.records}}</td>
+          <td>{{grandTotals.present}}</td>
+          <td>{{grandTotals.absent}}</td>
+          <td>{{grandTotals.late}}</td>
+          <td>{{grandTotals.excused}}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  {{/if}}
+
+  <div class="footer">
+    تم إعداد هذا التقرير تلقائياً عبر نظام إدارة التقارير الأكاديمية - {{university.name_ar}}
+  </div>
+</body>
+</html>

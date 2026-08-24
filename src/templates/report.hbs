@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>تقرير سير الدراسة الإسبوعي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Amiri', 'Times New Roman', serif;
+      direction: rtl;
+      text-align: right;
+      font-size: 11px;
+      color: #000;
+      background: #fff;
+      padding: 10px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 15px;
+      border-bottom: 3px double #333;
+      padding-bottom: 10px;
+    }
+    .header .uni-name {
+      font-size: 22px;
+      font-weight: bold;
+      color: #1a5276;
+    }
+    .header .report-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 5px;
+    }
+    .header .date-range {
+      font-size: 13px;
+      margin-top: 3px;
+      color: #555;
+    }
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .filters-bar span.chip {
+      background: #eaf2f8;
+      border: 1px solid #aed6f1;
+      border-radius: 12px;
+      padding: 2px 10px;
+      color: #1a5276;
+      font-weight: bold;
+    }
+    .college-section {
+      margin-top: 15px;
+      page-break-inside: avoid;
+    }
+    .college-title {
+      background: #1a5276;
+      color: #fff;
+      padding: 6px 12px;
+      font-size: 16px;
+      font-weight: bold;
+      text-align: center;
+      border-radius: 3px;
+    }
+    .dept-title {
+      background: #2e86c1;
+      color: #fff;
+      padding: 5px 12px;
+      font-size: 14px;
+      font-weight: bold;
+      margin-top: 10px;
+      border-radius: 2px;
+    }
+    .cohort-title {
+      background: #d4e6f1;
+      color: #1a5276;
+      padding: 4px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-top: 8px;
+      border-right: 4px solid #1a5276;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 3px;
+      font-size: 10px;
+    }
+    th, td {
+      border: 1px solid #999;
+      padding: 3px 5px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    th {
+      background: #e8e8e8;
+      font-weight: bold;
+      font-size: 10px;
+    }
+    td.course-name {
+      text-align: right;
+      min-width: 180px;
+      font-weight: bold;
+    }
+    td.instructor-name {
+      text-align: right;
+      min-width: 140px;
+    }
+    td.ta-name {
+      text-align: right;
+      min-width: 100px;
+    }
+    td.center {
+      text-align: center;
+      min-width: 35px;
+    }
+    tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+    .checkmark {
+      color: #27ae60;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .labs-section {
+      margin-top: 25px;
+      page-break-before: always;
+    }
+    .labs-title {
+      background: #7d3c98;
+      color: #fff;
+      padding: 8px 12px;
+      font-size: 16px;
+      font-weight: bold;
+      text-align: center;
+      border-radius: 3px;
+    }
+    .footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 11px;
+      color: #666;
+      border-top: 1px solid #ccc;
+      padding-top: 8px;
+    }
+    @media print {
+      body { padding: 0; }
+      .college-section { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="uni-name">{{university.name_ar}}</div>
+    <div class="report-title">تقرير سير الدراسة الإسبوعي {{period.week_number}}</div>
+    <div class="date-range">الفترة: {{period.date_from}} - {{period.date_to}}</div>
+    {{#if filters.any}}
+    <div class="filters-bar">
+      {{#if filters.college_name}}<span class="chip">الكلية: {{filters.college_name}}</span>{{/if}}
+      {{#if filters.dept_name}}<span class="chip">القسم: {{filters.dept_name}}</span>{{/if}}
+      {{#if filters.level_label}}<span class="chip">{{filters.level_label}}</span>{{/if}}
+      {{#if filters.cohort_name}}<span class="chip">الدفعة: {{filters.cohort_name}}</span>{{/if}}
+      <span class="chip">العام الدراسي: {{filters.year_name}}</span>
+      <span class="chip">الفصل الدراسي: {{filters.term_name}}</span>
+    </div>
+    {{/if}}
+  </div>
+
+  {{#each colleges}}
+  <div class="college-section">
+    <div class="college-title">{{name_ar}}</div>
+
+    {{#each departments}}
+    <div class="dept-title">{{name_ar}}</div>
+
+    {{#each cohorts}}
+    <div class="cohort-title">{{name}}</div>
+    <table>
+      <thead>
+        <tr>
+          <th>اسم المادة</th>
+          <th>أستاذ المادة</th>
+          <th>مساعد التدريس</th>
+          <th>عدد المحاضرات</th>
+          <th>عدد المعامل</th>
+          <th>Midterm</th>
+          <th>Sim</th>
+          <th>Test</th>
+          <th>Quiz</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each courses}}
+        <tr>
+          <td class="course-name">{{course_name_en}}</td>
+          <td class="instructor-name">{{instructor}}</td>
+          <td class="ta-name">{{ta}}</td>
+          <td class="center">{{present_lectures}}</td>
+          {{#if has_lab}}
+          <td class="center">{{present_labs}}</td>
+          {{else}}
+          <td class="center">-</td>
+          {{/if}}
+          <td class="center">{{#if midterm}}<span class="checkmark">&#10003;</span>{{/if}}</td>
+          <td class="center">{{#if sim}}<span class="checkmark">&#10003;</span>{{/if}}</td>
+          <td class="center">{{#if test}}<span class="checkmark">&#10003;</span>{{/if}}</td>
+          <td class="center">{{#if quiz}}<span class="checkmark">&#10003;</span>{{/if}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{/each}}
+
+    {{/each}}
+  </div>
+  {{/each}}
+
+  {{#if labsSummary.length}}
+  <div class="labs-section">
+    <div class="labs-title">المعامل</div>
+    <table>
+      <thead>
+        <tr>
+          <th>اسم المادة</th>
+          <th>أستاذ المادة</th>
+          <th>مساعد التدريس</th>
+          <th>عدد المعامل المدروسة</th>
+          <th>ملاحظات</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each labsSummary}}
+        <tr>
+          <td class="course-name">{{course_name_en}}</td>
+          <td class="instructor-name">{{instructor}}</td>
+          <td class="ta-name">{{ta}}</td>
+          <td class="center">{{total_labs}}</td>
+          <td style="text-align:right;min-width:150px">{{notes}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+  {{/if}}
+
+  <div class="footer">
+    تم إعداد هذا التقرير تلقائياً عبر نظام إدارة التقارير الأكاديمية - جامعة البيان
+  </div>
+</body>
+</html>
