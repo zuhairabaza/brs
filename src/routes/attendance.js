@@ -118,7 +118,7 @@ router.get('/by-date/:date', async (req, res, next) => {
 
 router.post('/', authorize('admin', 'coordinator'), async (req, res, next) => {
   try {
-    const { assignment_id, date, status, lectures_delivered, notes } = req.body;
+    const { assignment_id, date, status, lectures_delivered, notes, has_midterm, has_quiz, has_seminar, has_test } = req.body;
     if (!assignment_id || !date) {
       return res.status(400).json({ error: 'assignment_id and date are required' });
     }
@@ -128,6 +128,10 @@ router.post('/', authorize('admin', 'coordinator'), async (req, res, next) => {
       status: status || 'present',
       lectures_delivered: lectures_delivered || 0,
       notes: notes || '',
+      has_midterm: has_midterm || false,
+      has_quiz: has_quiz || false,
+      has_seminar: has_seminar || false,
+      has_test: has_test || false,
       recorded_by: req.user?.id
     };
     const existing = await db('instructor_attendance')
@@ -154,6 +158,10 @@ router.post('/bulk', authorize('admin', 'coordinator'), async (req, res, next) =
           status: rec.status,
           lectures_delivered: rec.lectures_delivered || 0,
           notes: rec.notes || '',
+          has_midterm: rec.has_midterm || false,
+          has_quiz: rec.has_quiz || false,
+          has_seminar: rec.has_seminar || false,
+          has_test: rec.has_test || false,
           recorded_by: userId
         });
       } else {
@@ -163,6 +171,10 @@ router.post('/bulk', authorize('admin', 'coordinator'), async (req, res, next) =
           status: rec.status,
           lectures_delivered: rec.lectures_delivered || 0,
           notes: rec.notes || '',
+          has_midterm: rec.has_midterm || false,
+          has_quiz: rec.has_quiz || false,
+          has_seminar: rec.has_seminar || false,
+          has_test: rec.has_test || false,
           recorded_by: userId
         });
       }
@@ -174,12 +186,16 @@ router.post('/bulk', authorize('admin', 'coordinator'), async (req, res, next) =
 
 router.put('/:id', authorize('admin', 'coordinator'), async (req, res, next) => {
   try {
-    const { status, lectures_delivered, notes, date } = req.body;
+    const { status, lectures_delivered, notes, date, has_midterm, has_quiz, has_seminar, has_test } = req.body;
     const updateData = {};
     if (status !== undefined) updateData.status = status;
     if (lectures_delivered !== undefined) updateData.lectures_delivered = lectures_delivered;
     if (notes !== undefined) updateData.notes = notes;
     if (date !== undefined) updateData.date = date;
+    if (has_midterm !== undefined) updateData.has_midterm = has_midterm;
+    if (has_quiz !== undefined) updateData.has_quiz = has_quiz;
+    if (has_seminar !== undefined) updateData.has_seminar = has_seminar;
+    if (has_test !== undefined) updateData.has_test = has_test;
     updateData.recorded_by = req.user?.id;
     await db('instructor_attendance').where('id', req.params.id).update(updateData);
     const updated = await db('instructor_attendance').where('id', req.params.id).first();

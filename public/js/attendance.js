@@ -388,6 +388,10 @@ const AttendanceModule = {
                 <th>الأستاذ</th>
                 <th>النمط</th>
                 <th class="center">الحالة</th>
+                <th class="center">Mid-term</th>
+                <th class="center">Quiz</th>
+                <th class="center">Seminars</th>
+                <th class="center">Test</th>
                 <th>ملاحظات</th>
               </tr>
             </thead>
@@ -417,6 +421,18 @@ const AttendanceModule = {
                 <option value="late" ${status === 'late' ? 'selected' : ''}>متأخر</option>
                 <option value="excused" ${status === 'excused' ? 'selected' : ''}>معذور</option>
               </select>
+            </td>
+            <td class="center">
+              <input type="checkbox" class="form-check-input att-midterm" data-aid="${a.id}" ${att?.has_midterm ? 'checked' : ''}>
+            </td>
+            <td class="center">
+              <input type="checkbox" class="form-check-input att-quiz" data-aid="${a.id}" ${att?.has_quiz ? 'checked' : ''}>
+            </td>
+            <td class="center">
+              <input type="checkbox" class="form-check-input att-seminar" data-aid="${a.id}" ${att?.has_seminar ? 'checked' : ''}>
+            </td>
+            <td class="center">
+              <input type="checkbox" class="form-check-input att-test" data-aid="${a.id}" ${att?.has_test ? 'checked' : ''}>
             </td>
             <td>
               <input type="text" class="form-control form-control-sm att-notes" data-aid="${a.id}"
@@ -491,10 +507,18 @@ const AttendanceModule = {
     statusEls.forEach(statusEl => {
       const aid = parseInt(statusEl.dataset.aid);
       const notesEl = document.querySelector(`.att-notes[data-aid="${aid}"]`);
+      const midtermEl = document.querySelector(`.att-midterm[data-aid="${aid}"]`);
+      const quizEl = document.querySelector(`.att-quiz[data-aid="${aid}"]`);
+      const seminarEl = document.querySelector(`.att-seminar[data-aid="${aid}"]`);
+      const testEl = document.querySelector(`.att-test[data-aid="${aid}"]`);
       records.push({
         assignment_id: aid,
         status: statusEl.value,
-        notes: notesEl ? notesEl.value : ''
+        notes: notesEl ? notesEl.value : '',
+        has_midterm: midtermEl ? midtermEl.checked : false,
+        has_quiz: quizEl ? quizEl.checked : false,
+        has_seminar: seminarEl ? seminarEl.checked : false,
+        has_test: testEl ? testEl.checked : false
       });
     });
 
@@ -565,6 +589,32 @@ const AttendanceModule = {
                 <input type="text" class="form-control" id="att-add-notes" placeholder="ملاحظات">
               </div>
             </div>
+            <div class="row g-2 mt-2">
+              <div class="col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="att-add-midterm">
+                  <label class="form-check-label" for="att-add-midterm">Mid-term</label>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="att-add-quiz">
+                  <label class="form-check-label" for="att-add-quiz">Quiz</label>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="att-add-seminar">
+                  <label class="form-check-label" for="att-add-seminar">Seminars</label>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="att-add-test">
+                  <label class="form-check-label" for="att-add-test">Test</label>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="modal-footer">
             <button class="btn btn-secondary" onclick="AttendanceModule.closeAddModal()">إلغاء</button>
@@ -616,7 +666,11 @@ const AttendanceModule = {
         assignment_id: parseInt(assignmentId),
         date,
         status,
-        notes: notes || ''
+        notes: notes || '',
+        has_midterm: document.getElementById('att-add-midterm')?.checked || false,
+        has_quiz: document.getElementById('att-add-quiz')?.checked || false,
+        has_seminar: document.getElementById('att-add-seminar')?.checked || false,
+        has_test: document.getElementById('att-add-test')?.checked || false
       });
       this.closeAddModal();
       if (this.mode === 'records') this.loadRecords();
@@ -665,6 +719,32 @@ const AttendanceModule = {
               <label class="form-label">ملاحظات:</label>
               <input type="text" class="form-control" id="att-edit-notes" value="${(record.notes || '').replace(/"/g, '&quot;')}">
             </div>
+            <div class="row g-2">
+              <div class="col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="att-edit-midterm" ${record.has_midterm ? 'checked' : ''}>
+                  <label class="form-check-label" for="att-edit-midterm">Mid-term</label>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="att-edit-quiz" ${record.has_quiz ? 'checked' : ''}>
+                  <label class="form-check-label" for="att-edit-quiz">Quiz</label>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="att-edit-seminar" ${record.has_seminar ? 'checked' : ''}>
+                  <label class="form-check-label" for="att-edit-seminar">Seminars</label>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="att-edit-test" ${record.has_test ? 'checked' : ''}>
+                  <label class="form-check-label" for="att-edit-test">Test</label>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="modal-footer">
             <button class="btn btn-secondary" onclick="AttendanceModule.closeEditModal()">إلغاء</button>
@@ -679,7 +759,11 @@ const AttendanceModule = {
     const data = {
       date: document.getElementById('att-edit-date')?.value,
       status: document.getElementById('att-edit-status')?.value,
-      notes: document.getElementById('att-edit-notes')?.value || ''
+      notes: document.getElementById('att-edit-notes')?.value || '',
+      has_midterm: document.getElementById('att-edit-midterm')?.checked || false,
+      has_quiz: document.getElementById('att-edit-quiz')?.checked || false,
+      has_seminar: document.getElementById('att-edit-seminar')?.checked || false,
+      has_test: document.getElementById('att-edit-test')?.checked || false
     };
 
     if (!data.date) { alert('يرجى إدخال التاريخ'); return; }

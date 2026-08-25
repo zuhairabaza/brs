@@ -126,19 +126,6 @@
       font-weight: bold;
       font-size: 14px;
     }
-    .labs-section {
-      margin-top: 25px;
-      page-break-before: always;
-    }
-    .labs-title {
-      background: #7d3c98;
-      color: #fff;
-      padding: 8px 12px;
-      font-size: 16px;
-      font-weight: bold;
-      text-align: center;
-      border-radius: 3px;
-    }
     .footer {
       margin-top: 20px;
       text-align: center;
@@ -185,10 +172,12 @@
           <th>اسم المادة</th>
           <th>أستاذ المادة</th>
           <th>مساعد التدريس</th>
+          <th>عدد المحاضرات الكلى</th>
           <th>عدد المحاضرات</th>
+          <th>عدد المعامل الكلى</th>
           <th>عدد المعامل</th>
-          <th>Midterm</th>
-          <th>Sim</th>
+          <th>Mid-term</th>
+          <th>Seminars</th>
           <th>Test</th>
           <th>Quiz</th>
         </tr>
@@ -199,16 +188,19 @@
           <td class="course-name">{{course_name_en}}</td>
           <td class="instructor-name">{{instructor}}</td>
           <td class="ta-name">{{ta}}</td>
+          <td class="center">{{total_lectures_all}}</td>
           <td class="center">{{present_lectures}}</td>
           {{#if has_lab}}
+          <td class="center">{{total_labs_all}}</td>
           <td class="center">{{present_labs}}</td>
           {{else}}
           <td class="center">-</td>
+          <td class="center">-</td>
           {{/if}}
-          <td class="center">{{#if midterm}}<span class="checkmark">&#10003;</span>{{/if}}</td>
-          <td class="center">{{#if sim}}<span class="checkmark">&#10003;</span>{{/if}}</td>
-          <td class="center">{{#if test}}<span class="checkmark">&#10003;</span>{{/if}}</td>
-          <td class="center">{{#if quiz}}<span class="checkmark">&#10003;</span>{{/if}}</td>
+          <td class="center">{{total_midterm}}</td>
+          <td class="center">{{total_seminar}}</td>
+          <td class="center">{{total_test}}</td>
+          <td class="center">{{total_quiz}}</td>
         </tr>
         {{/each}}
       </tbody>
@@ -218,34 +210,6 @@
     {{/each}}
   </div>
   {{/each}}
-
-  {{#if labsSummary.length}}
-  <div class="labs-section">
-    <div class="labs-title">المعامل</div>
-    <table>
-      <thead>
-        <tr>
-          <th>اسم المادة</th>
-          <th>أستاذ المادة</th>
-          <th>مساعد التدريس</th>
-          <th>عدد المعامل المدروسة</th>
-          <th>ملاحظات</th>
-        </tr>
-      </thead>
-      <tbody>
-        {{#each labsSummary}}
-        <tr>
-          <td class="course-name">{{course_name_en}}</td>
-          <td class="instructor-name">{{instructor}}</td>
-          <td class="ta-name">{{ta}}</td>
-          <td class="center">{{total_labs}}</td>
-          <td style="text-align:right;min-width:150px">{{notes}}</td>
-        </tr>
-        {{/each}}
-      </tbody>
-    </table>
-  </div>
-  {{/if}}
 
   <div class="footer">
     تم إعداد هذا التقرير تلقائياً عبر نظام إدارة التقارير الأكاديمية - جامعة البيان

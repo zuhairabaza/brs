@@ -82,7 +82,7 @@ class ReportService {
           if (cohort_id) cohortsQuery = cohortsQuery.where('cohorts.id', cohort_id);
           const cohorts = await cohortsQuery;
           for (const cohort of cohorts) {
-            const cohortData = await this.buildCohortReport(cohort, week.date_from, week.date_to);
+            const cohortData = await this.buildCohortReport(cohort, week.date_from, week.date_to, termInfo.total_weeks);
             deptData.cohorts.push(cohortData);
           }
         }
@@ -101,7 +101,7 @@ class ReportService {
     return report;
   }
 
-  async buildCohortReport(cohort, weekFrom, weekTo) {
+  async buildCohortReport(cohort, weekFrom, weekTo, totalWeeks) {
     const schedule = await db('cohort_course_schedules')
       .join('courses', 'cohort_course_schedules.course_id', 'courses.id')
       .where('cohort_course_schedules.cohort_id', cohort.id)
@@ -165,6 +165,18 @@ class ReportService {
         .where('weekly_report_periods.date_to', '>=', weekFrom)
         .first();
 
+      // Cumulative activity counts up to the end of the selected week
+      const activities = await db('instructor_attendance')
+        .where('assignment_id', assignment.id)
+        .where('date', '<=', weekTo)
+        .select(
+          db.raw('COALESCE(SUM(CASE WHEN has_midterm THEN 1 ELSE 0 END), 0) as total_midterm'),
+          db.raw('COALESCE(SUM(CASE WHEN has_quiz THEN 1 ELSE 0 END), 0) as total_quiz'),
+          db.raw('COALESCE(SUM(CASE WHEN has_seminar THEN 1 ELSE 0 END), 0) as total_seminar'),
+          db.raw('COALESCE(SUM(CASE WHEN has_test THEN 1 ELSE 0 END), 0) as total_test')
+        )
+        .first();
+
       // Determine instructor display
       let instructorDisplay = '';
       if (assignment.teaching_mode === 'platform') {
@@ -185,13 +197,15 @@ class ReportService {
         instructor: instructorDisplay,
         ta: taDisplay,
         total_lectures: cumulative?.total_lectures || 0,
+        total_lectures_all: totalWeeks || 0,
         present_lectures: Number(taught?.present_lectures) || 0,
         total_labs: cumulative?.total_labs || 0,
+        total_labs_all: sched.has_lab ? (totalWeeks || 0) : 0,
         present_labs: sched.has_lab ? taLabs : 0,
-        midterm: currentWeek?.midterm || false,
-        sim: currentWeek?.sim || false,
-        test: currentWeek?.test || false,
-        quiz: currentWeek?.quiz || false,
+        total_midterm: Number(activities?.total_midterm) || 0,
+        total_quiz: Number(activities?.total_quiz) || 0,
+        total_seminar: Number(activities?.total_seminar) || 0,
+        total_test: Number(activities?.total_test) || 0,
         has_lab: sched.has_lab,
         teaching_mode: assignment.teaching_mode
       });

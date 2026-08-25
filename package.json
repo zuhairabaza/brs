@@ -6,6 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
+    "predeploy": "npm run build",
+    "deploy": "github-pages -d build",
     "migrate": "knex migrate:latest",
     "migrate:rollback": "knex migrate:rollback",
     "seed": "knex seed:run",
@@ -17,12 +19,14 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "homepage": "http://zuhairabaza.github.io/brs",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "docxtemplater": "^3.69.3",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "express-validator": "^7.3.2",
+    "github-pages": "^3.0.2",
     "handlebars": "^4.7.9",
     "jsonwebtoken": "^9.0.3",
     "knex": "^3.3.0",
