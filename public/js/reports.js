@@ -204,7 +204,7 @@ const ReportsModule = {
       filtered = lvl ? filtered.filter(c => c.level_number == lvl.level_number) : [];
     }
     cohortSel.innerHTML = filtered.length
-      ? '<option value="">كل الدفعات</option>' + filtered.map(c => `<option value="${c.id}">${c.name} (المستوى ${c.level_number})</option>`).join('')
+      ? '<option value="">كل الدفعات</option>' + filtered.map(c => `<option value="${c.id}">${cohortLabel(c)} (المستوى ${c.level_number})</option>`).join('')
       : '<option value="">كل الدفعات</option>';
   },
 
@@ -259,6 +259,12 @@ const ReportsModule = {
       weekSel.innerHTML = '<option value="">-- تعذر حساب الأسابيع --</option>';
       alert('تعذر حساب الأسابيع من التقويم الدراسي: ' + e.message + '\n(تأكد من إعادة تشغيل الخادم)');
     }
+  },
+
+  addCampusParam(p) {
+    const campus = Auth.currentCampusId();
+    if (campus) p.set('campus_id', String(campus));
+    return p;
   },
 
   buildProgressQuery() {
@@ -409,7 +415,7 @@ const ReportsModule = {
       filtered = lvl ? filtered.filter(c => c.level_number == lvl.level_number) : [];
     }
     cohortSel.innerHTML = filtered.length
-      ? '<option value="">كل الدفعات</option>' + filtered.map(c => `<option value="${c.id}">${c.name} (المستوى ${c.level_number})</option>`).join('')
+      ? '<option value="">كل الدفعات</option>' + filtered.map(c => `<option value="${c.id}">${cohortLabel(c)} (المستوى ${c.level_number})</option>`).join('')
       : '<option value="">كل الدفعات</option>';
   },
 
@@ -434,6 +440,7 @@ const ReportsModule = {
     });
     if (levelId) p.set('level_id', levelId);
     if (cohortId) p.set('cohort_id', cohortId);
+    this.addCampusParam(p);
     return p.toString();
   },
 

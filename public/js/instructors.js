@@ -12,10 +12,11 @@ const InstructorsModule = {
             ${canWrite ? '<button class="btn btn-primary" onclick="InstructorsModule.addInstructor()">إضافة أستاذ</button>' : ''}
           </div>
           <table class="table table-sm table-bordered">
-            <thead><tr><th>اللقب</th><th>الاسم</th><th>البريد</th>${canDelete ? '<th>حذف</th>' : ''}</tr></thead>
+            <thead><tr><th>اللقب</th><th>الاسم</th><th>المجمع</th><th>البريد</th>${canDelete ? '<th>حذف</th>' : ''}</tr></thead>
             <tbody>`;
     for (const i of instructors) {
-      html += `<tr><td>${i.title}</td><td>${i.first_name} ${i.last_name}</td><td>${i.email || ''}</td>
+      html += `<tr><td>${i.title}</td><td>${i.first_name} ${i.last_name}</td>
+        <td>${i.campus_name ? `<span class="badge bg-info text-dark">${i.campus_name}</span>` : '&mdash;'}</td><td>${i.email || ''}</td>
         ${canDelete ? `<td><button class="btn btn-sm btn-danger" onclick="InstructorsModule.deleteInstructor(${i.id})">حذف</button></td>` : ''}</tr>`;
     }
     html += `</tbody></table></div>
@@ -25,10 +26,11 @@ const InstructorsModule = {
             ${canWrite ? '<button class="btn btn-success" onclick="InstructorsModule.addTA()">إضافة مساعد</button>' : ''}
           </div>
           <table class="table table-sm table-bordered">
-            <thead><tr><th>الاسم</th><th>البريد</th>${canDelete ? '<th>حذف</th>' : ''}</tr></thead>
+            <thead><tr><th>الاسم</th><th>المجمع</th><th>البريد</th>${canDelete ? '<th>حذف</th>' : ''}</tr></thead>
             <tbody>`;
     for (const t of tas) {
-      html += `<tr><td>${t.first_name} ${t.last_name}</td><td>${t.email || ''}</td>
+      html += `<tr><td>${t.first_name} ${t.last_name}</td>
+        <td>${t.campus_name ? `<span class="badge bg-info text-dark">${t.campus_name}</span>` : '&mdash;'}</td><td>${t.email || ''}</td>
         ${canDelete ? `<td><button class="btn btn-sm btn-danger" onclick="InstructorsModule.deleteTA(${t.id})">حذف</button></td>` : ''}</tr>`;
     }
     html += '</tbody></table></div></div>';
@@ -49,6 +51,14 @@ const InstructorsModule = {
                 <option value="م.">م.</option>
               </select>
             </div>
+            ${!Auth.isScoped() ? `
+            <div class="mb-3">
+              <label class="form-label">المجمع:</label>
+              <select class="form-select" id="inst-campus">
+                <option value="">-- اختر المجمع --</option>
+                ${CampusesModule.state.list.filter(c => c.is_active).map(c => `<option value="${c.id}"${c.id == Auth.currentCampusId() ? ' selected' : ''}>${c.name_ar}</option>`).join('')}
+              </select>
+            </div>` : ''}
             <div class="mb-3">
               <label class="form-label">الاسم الأول:</label>
               <input type="text" class="form-control" id="inst-first" placeholder="أدخل الاسم الأول">
@@ -78,7 +88,8 @@ const InstructorsModule = {
     const email = document.getElementById('inst-email').value.trim();
     if (!first || !last) { alert('يرجى إدخال الاسم الأول واسم العائلة'); return; }
     try {
-      await API.post('/instructors', { title, first_name: first, last_name: last, email });
+      const campusEl = document.getElementById('inst-campus');
+      await API.post('/instructors', { title, first_name: first, last_name: last, email, campus_id: campusEl && campusEl.value ? parseInt(campusEl.value) : undefined });
       document.getElementById('add-instructor-modal').remove();
       InstructorsModule.render();
     } catch (e) { alert(e.message); }
@@ -94,6 +105,14 @@ const InstructorsModule = {
               <label class="form-label">الاسم الأول:</label>
               <input type="text" class="form-control" id="ta-first" placeholder="أدخل الاسم الأول">
             </div>
+            ${!Auth.isScoped() ? `
+            <div class="mb-3">
+              <label class="form-label">المجمع:</label>
+              <select class="form-select" id="ta-campus">
+                <option value="">-- اختر المجمع --</option>
+                ${CampusesModule.state.list.filter(c => c.is_active).map(c => `<option value="${c.id}"${c.id == Auth.currentCampusId() ? ' selected' : ''}>${c.name_ar}</option>`).join('')}
+              </select>
+            </div>` : ''}
             <div class="mb-3">
               <label class="form-label">اسم العائلة:</label>
               <input type="text" class="form-control" id="ta-last" placeholder="أدخل اسم العائلة">
@@ -118,7 +137,8 @@ const InstructorsModule = {
     const email = document.getElementById('ta-email').value.trim();
     if (!first || !last) { alert('يرجى إدخال الاسم الأول واسم العائلة'); return; }
     try {
-      await API.post('/teaching-assistants', { first_name: first, last_name: last, email });
+      const campusEl = document.getElementById('ta-campus');
+      await API.post('/teaching-assistants', { first_name: first, last_name: last, email, campus_id: campusEl && campusEl.value ? parseInt(campusEl.value) : undefined });
       document.getElementById('add-ta-modal').remove();
       InstructorsModule.render();
     } catch (e) { alert(e.message); }

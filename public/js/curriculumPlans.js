@@ -49,7 +49,11 @@ const CurriculumPlansModule = {
 
     let html = `
       <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h4>الخطط الدراسية</h4>
+        <div>
+          <h4 class="mb-1">الخطط الدراسية</h4>
+          <span class="badge bg-info text-dark">&#127963; موحّدة وتُطبّق تلقائياً على جميع المجمعات</span>
+          <div class="text-muted small mt-1">تُسنَد الخطة مرة واحدة لكل قسم ومستوى وفصل وتشمل المقررات نفسها في كل المجمعات</div>
+        </div>
         <div class="d-flex gap-2 align-items-center flex-wrap">
           <select class="form-select form-select-sm" style="width:170px" id="plan-filter-year" onchange="CurriculumPlansModule.applyFilter()">
             <option value="">-- كل الأعوام الدراسية --</option>
@@ -154,6 +158,7 @@ const CurriculumPlansModule = {
         <div class="modal-dialog"><div class="modal-content" style="direction:rtl;text-align:right">
           <div class="modal-header"><h5 class="modal-title">إضافة خطة دراسية جديدة</h5></div>
           <div class="modal-body">
+            <div class="alert alert-info py-1 px-2 small mb-2">&#127963; الخطة موحّدة لكل المجمعات وتُطبَّق تلقائياً على دفعاتها مع نفس المقررات.</div>
             <div class="mb-2"><label>الكلية:</label>
               <select class="form-select" id="cp-college" onchange="CurriculumPlansModule.filterDepts(this.value,'cp-dept')">${collegeOptions}</select>
             </div>
@@ -201,6 +206,7 @@ const CurriculumPlansModule = {
         <div class="modal-dialog"><div class="modal-content" style="direction:rtl;text-align:right">
           <div class="modal-header"><h5 class="modal-title">تعديل الخطة الدراسية</h5></div>
           <div class="modal-body">
+            <div class="alert alert-info py-1 px-2 small mb-2">&#127963; تعديل الخطة يظهر في كل المجمعات ودفعاتها بنفس المقررات.</div>
             <input type="hidden" id="cp-id" value="${p.id}">
             <div class="mb-2"><label>الكلية:</label>
               <select class="form-select" id="cp-college" onchange="CurriculumPlansModule.filterDepts(this.value,'cp-dept')">${collegeOptions}</select>

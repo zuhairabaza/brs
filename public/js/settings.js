@@ -4,6 +4,7 @@ const SettingsModule = {
     const initial = (u.full_name || '?').trim().charAt(0);
     const roleLabel = Auth.roleLabel(u.role);
     const deptInfo = u.department_code ? `<span class="um-dept-chip">${SettingsModule.esc(u.department_code)}</span>` : '';
+    const campusInfo = u.campus_name ? `<span class="um-dept-chip">&#127963; ${SettingsModule.esc(u.campus_name)}</span>` : '';
 
     document.getElementById('app-content').innerHTML = `
       <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
@@ -81,6 +82,7 @@ const SettingsModule = {
                   <tr><td class="st-info-label">اسم المستخدم</td><td dir="ltr" class="text-start">${SettingsModule.esc(u.username)}</td></tr>
                   <tr><td class="st-info-label">الدور</td><td>${roleLabel}</td></tr>
                   <tr><td class="st-info-label">القسم</td><td>${deptInfo || '<span class="text-muted">&mdash;</span>'}</td></tr>
+                  <tr><td class="st-info-label">المجمع</td><td>${campusInfo || '<span class="text-muted">&mdash;</span>'}</td></tr>
                 </tbody>
               </table>
             </div>

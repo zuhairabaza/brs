@@ -125,7 +125,7 @@ const WeeklyEntriesModule = {
     }
 
     cohortSel.innerHTML = filtered.length
-      ? '<option value="">-- اختر الدفعة --</option>' + filtered.map(c => `<option value="${c.id}">${c.name} (م${c.level_number} - ف${c.semester || '?'})</option>`).join('')
+      ? '<option value="">-- اختر الدفعة --</option>' + filtered.map(c => `<option value="${c.id}">${cohortLabel(c)} (م${c.level_number} - ف${c.semester || '?'})</option>`).join('')
       : '<option value="">-- لا توجد دفعات --</option>';
     document.getElementById('we-content').innerHTML = '';
   },

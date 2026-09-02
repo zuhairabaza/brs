@@ -97,6 +97,25 @@ const Auth = {
     return this.user ? this.user.department_code : null;
   },
 
+  getCampusId() {
+    return this.user ? this.user.campus_id : null;
+  },
+
+  isScoped() {
+    return this.isCoordinator() && this.getCampusId();
+  },
+
+  currentCampusId() {
+    if (this.isScoped()) return this.getCampusId();
+    const sel = sessionStorage.getItem('brs_campus_id');
+    return sel ? Number(sel) : null;
+  },
+
+  setCampusId(id) {
+    if (!id) sessionStorage.removeItem('brs_campus_id');
+    else sessionStorage.setItem('brs_campus_id', String(id));
+  },
+
   roleLabel(role) {
     const labels = { admin: 'مسؤول النظام', coordinator: 'منسّق قسم', viewer: 'مشاهد' };
     return labels[role] || role;

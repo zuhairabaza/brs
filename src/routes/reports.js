@@ -5,7 +5,14 @@ const reportService = require('../services/reportService');
 const exportService = require('../services/exportService');
 const db = require('../config/database');
 
-function parseProgressFilters(query) {
+function resolveCampus(req) {
+  if (req.user && req.user.role === 'coordinator' && req.user.campus_id) {
+    return Number(req.user.campus_id);
+  }
+  return req.query.campus_id ? Number(req.query.campus_id) : null;
+}
+
+function parseProgressFilters(query, campus_id) {
   const num = v => (v ? Number(v) : null);
   return {
     college_id: num(query.college_id),
@@ -13,7 +20,8 @@ function parseProgressFilters(query) {
     level_id: num(query.level_id),
     cohort_id: num(query.cohort_id),
     term_id: num(query.term_id),
-    week_number: num(query.week)
+    week_number: num(query.week),
+    campus_id
   };
 }
 
@@ -29,14 +37,14 @@ router.get('/calendar-weeks', async (req, res, next) => {
 
 router.get('/weekly', async (req, res, next) => {
   try {
-    const report = await reportService.generateWeeklyReport(parseProgressFilters(req.query));
+    const report = await reportService.generateWeeklyReport(parseProgressFilters(req.query, resolveCampus(req)));
     res.json(report);
   } catch (e) { next(e); }
 });
 
 router.get('/weekly/pdf', async (req, res, next) => {
   try {
-    const filters = parseProgressFilters(req.query);
+    const filters = parseProgressFilters(req.query, resolveCampus(req));
     const report = await reportService.generateWeeklyReport(filters);
     const suffix = filters.cohort_id ? `_cohort${filters.cohort_id}` : '';
     const filename = `report_week_${report.period.week_number}${suffix}.pdf`;
@@ -48,7 +56,7 @@ router.get('/weekly/pdf', async (req, res, next) => {
 
 router.get('/weekly/docx', async (req, res, next) => {
   try {
-    const filters = parseProgressFilters(req.query);
+    const filters = parseProgressFilters(req.query, resolveCampus(req));
     const report = await reportService.generateWeeklyReport(filters);
     const suffix = filters.cohort_id ? `_cohort${filters.cohort_id}` : '';
     const filename = `report_week_${report.period.week_number}${suffix}.docx`;
@@ -60,7 +68,7 @@ router.get('/weekly/docx', async (req, res, next) => {
 
 router.get('/weekly/preview', async (req, res, next) => {
   try {
-    const report = await reportService.generateWeeklyReport(parseProgressFilters(req.query));
+    const report = await reportService.generateWeeklyReport(parseProgressFilters(req.query, resolveCampus(req)));
     const handlebars = require('handlebars');
     const fs = require('fs');
     const templatePath = path.join(__dirname, '..', 'templates', 'report.hbs');
@@ -82,7 +90,7 @@ router.get('/attendance-weeks', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-function parseAttendanceFilters(query) {
+function parseAttendanceFilters(query, campus_id) {
   const num = v => (v ? Number(v) : null);
   return {
     college_id: num(query.college_id),
@@ -90,20 +98,21 @@ function parseAttendanceFilters(query) {
     level_id: num(query.level_id),
     cohort_id: num(query.cohort_id),
     term_id: num(query.term_id),
-    week_number: num(query.week)
+    week_number: num(query.week),
+    campus_id
   };
 }
 
 router.get('/attendance-weekly', async (req, res, next) => {
   try {
-    const report = await reportService.generateAttendanceWeeklyReport(parseAttendanceFilters(req.query));
+    const report = await reportService.generateAttendanceWeeklyReport(parseAttendanceFilters(req.query, resolveCampus(req)));
     res.json(report);
   } catch (e) { next(e); }
 });
 
 router.get('/attendance-weekly/preview', async (req, res, next) => {
   try {
-    const report = await reportService.generateAttendanceWeeklyReport(parseAttendanceFilters(req.query));
+    const report = await reportService.generateAttendanceWeeklyReport(parseAttendanceFilters(req.query, resolveCampus(req)));
     const handlebars = require('handlebars');
     const fs = require('fs');
     const templatePath = path.join(__dirname, '..', 'templates', 'attendance-report.hbs');
@@ -115,7 +124,7 @@ router.get('/attendance-weekly/preview', async (req, res, next) => {
 
 router.get('/attendance-weekly/pdf', async (req, res, next) => {
   try {
-    const filters = parseAttendanceFilters(req.query);
+    const filters = parseAttendanceFilters(req.query, resolveCampus(req));
     const report = await reportService.generateAttendanceWeeklyReport(filters);
     const cohortPart = filters.cohort_id ? `cohort${filters.cohort_id}_` : '';
     const filename = `attendance_report_${cohortPart}term${filters.term_id}_w${filters.week_number}.pdf`;

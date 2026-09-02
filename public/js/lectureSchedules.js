@@ -176,7 +176,7 @@ const LectureSchedulesModule = {
     const cohortSel = document.getElementById('ls-cohort');
     const filtered = this.getFilteredCohorts();
     cohortSel.innerHTML = filtered.length
-      ? '<option value="">-- اختر الدفعة --</option>' + filtered.map(c => `<option value="${c.id}">${c.name}</option>`).join('')
+      ? '<option value="">-- اختر الدفعة --</option>' + filtered.map(c => `<option value="${c.id}">${cohortLabel(c)}</option>`).join('')
       : '<option value="">-- لا توجد دفعات --</option>';
   },
 

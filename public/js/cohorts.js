@@ -11,9 +11,9 @@ const CohortsModule = {
       const schedule = await API.get(`/cohorts/${c.id}/schedule`);
       html += `
         <div class="card mb-2">
-          <div class="card-header d-flex justify-content-between">
+          <div class="card-header d-flex justify-content-between flex-wrap gap-2">
             <strong>${c.name}</strong>
-            <span>${c.dept_name_ar} - المستوى ${c.level_number}</span>
+            <span>${c.campus_name ? `<span class="badge bg-info text-dark">${c.campus_name}</span> ` : ''}${c.dept_name_ar} - المستوى ${c.level_number}</span>
           </div>
           <div class="card-body p-2">
             <table class="table table-sm table-bordered mb-0">
@@ -41,13 +41,21 @@ const CohortsModule = {
           <div class="modal-header"><h5 class="modal-title">إنشاء دفعة جديدة</h5></div>
           <div class="modal-body">
             <div class="mb-3">
-              <label class="form-label">الخطة الدراسية:</label>
+              <label class="form-label">الخطة الدراسية (موحّدة في كل المجمعات):</label>
               <select class="form-select" id="ch-plan">${planOptions}</select>
             </div>
             <div class="mb-3">
               <label class="form-label">اسم الدفعة:</label>
               <input type="text" class="form-control" id="ch-name" placeholder="مثل: CS2, IS1">
             </div>
+            ${!Auth.isScoped() ? `
+            <div class="mb-3">
+              <label class="form-label">المجمع:</label>
+              <select class="form-select" id="ch-campus">
+                <option value="">-- اختر المجمع --</option>
+                ${CampusesModule.state.list.filter(c => c.is_active).map(c => `<option value="${c.id}"${c.id == Auth.currentCampusId() ? ' selected' : ''}>${c.name_ar}</option>`).join('')}
+              </select>
+            </div>` : ''}
             <div class="mb-3">
               <label class="form-label">السنة الأكاديمية:</label>
               <input type="number" class="form-control" id="ch-year" value="${currentYear}" min="2020" max="2050">
@@ -80,11 +88,13 @@ const CohortsModule = {
     if (!name) { alert('يرجى إدخال اسم الدفعة'); return; }
 
     try {
+      const campusEl = document.getElementById('ch-campus');
       await API.post('/cohorts', {
         plan_id: parseInt(planId),
         name,
         academic_year: parseInt(year),
-        semester: parseInt(sem)
+        semester: parseInt(sem),
+        campus_id: campusEl && campusEl.value ? parseInt(campusEl.value) : undefined
       });
       document.getElementById('add-cohort-modal').remove();
       CohortsModule.render();

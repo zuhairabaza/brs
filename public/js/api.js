@@ -24,8 +24,22 @@ const API = {
     return res.json();
   },
 
-  async get(url) { return this.request('GET', url); },
-  async post(url, data) { return this.request('POST', url, data); },
+  async get(url) {
+    const campusId = Auth.currentCampusId();
+    if (campusId) {
+      const sep = url.includes('?') ? '&' : '?';
+      url = `${url}${sep}campus_id=${campusId}`;
+    }
+    return this.request('GET', url);
+  },
+  async post(url, data) {
+    const campusId = Auth.currentCampusId();
+    let body = data || {};
+    if (campusId && Auth.user && Auth.user.role !== 'coordinator') {
+      body = { ...body, campus_id: campusId };
+    }
+    return this.request('POST', url, body);
+  },
   async put(url, data) { return this.request('PUT', url, data); },
   async del(url) { return this.request('DELETE', url); }
 };

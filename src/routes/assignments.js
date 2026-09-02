@@ -2,15 +2,19 @@ const express = require('express');
 const router = express.Router();
 const db = require('../config/database');
 const { authorize } = require('../middleware/auth');
+const { readCampusId, assertCampusAllowed } = require('../middleware/campusScope');
 
 router.get('/', async (req, res, next) => {
   try {
     const { cohort_id, in_plan, course_type } = req.query;
+    const campusId = readCampusId(req);
     let query = db('teaching_assignments')
       .join('cohorts', 'teaching_assignments.cohort_id', 'cohorts.id')
+      .leftJoin('campuses', 'cohorts.campus_id', 'campuses.id')
       .join('courses', 'teaching_assignments.course_id', 'courses.id')
-      .select('teaching_assignments.*', 'cohorts.name as cohort_name', 'courses.name_ar as course_name_ar', 'courses.name_en as course_name_en', 'courses.code as course_code', 'courses.has_lab');
+      .select('teaching_assignments.*', 'cohorts.name as cohort_name', 'cohorts.campus_id', 'campuses.name_ar as campus_name', 'courses.name_ar as course_name_ar', 'courses.name_en as course_name_en', 'courses.code as course_code', 'courses.has_lab');
     if (cohort_id) query = query.where('teaching_assignments.cohort_id', cohort_id);
+    if (campusId) query = query.where('cohorts.campus_id', campusId);
     // Restrict to courses present in the cohort's curriculum plan
     if (in_plan === '1' && cohort_id) {
       query = query
@@ -66,6 +70,11 @@ router.get('/:id', async (req, res, next) => {
 router.post('/', authorize('admin', 'coordinator'), async (req, res, next) => {
   try {
     const { instructor_ids, ta_ids, ...assignmentData } = req.body;
+    const cohort = await db('cohorts').where('id', assignmentData.cohort_id).first();
+    if (!cohort) return res.status(400).json({ error: 'الدفعة غير موجودة' });
+    if (!assertCampusAllowed(req, cohort.campus_id)) {
+      return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذا المجمع' });
+    }
     const existing = await db('teaching_assignments')
       .where({ cohort_id: assignmentData.cohort_id, course_id: assignmentData.course_id }).first();
     if (existing) return res.status(409).json({ error: 'Assignment already exists for this cohort/course' });
@@ -85,6 +94,19 @@ router.post('/', authorize('admin', 'coordinator'), async (req, res, next) => {
 router.put('/:id', authorize('admin', 'coordinator'), async (req, res, next) => {
   try {
     const { instructor_ids, ta_ids, ...assignmentData } = req.body;
+    const existing = await db('teaching_assignments').where('id', req.params.id).first();
+    if (existing) {
+      const cohort = await db('cohorts').where('id', existing.cohort_id).first();
+      if (!assertCampusAllowed(req, cohort && cohort.campus_id)) {
+        return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذا المجمع' });
+      }
+    }
+    if (assignmentData.cohort_id) {
+      const newCohort = await db('cohorts').where('id', assignmentData.cohort_id).first();
+      if (!assertCampusAllowed(req, newCohort && newCohort.campus_id)) {
+        return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذا المجمع' });
+      }
+    }
     await db('teaching_assignments').where('id', req.params.id).update(assignmentData);
     if (instructor_ids !== undefined) {
       await db('assignment_instructors').where('assignment_id', req.params.id).del();
@@ -106,6 +128,13 @@ router.put('/:id', authorize('admin', 'coordinator'), async (req, res, next) => 
 
 router.delete('/:id', authorize('admin'), async (req, res, next) => {
   try {
+    const existing = await db('teaching_assignments').where('id', req.params.id).first();
+    if (existing) {
+      const cohort = await db('cohorts').where('id', existing.cohort_id).first();
+      if (!assertCampusAllowed(req, cohort && cohort.campus_id)) {
+        return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذا المجمع' });
+      }
+    }
     await db('teaching_assignments').where('id', req.params.id).del();
     res.json({ deleted: true });
   } catch (e) { next(e); }

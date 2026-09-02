@@ -20,6 +20,7 @@ app.use('/api', authenticate, auditLogger);
 
 app.use('/api/colleges', require('./routes/colleges'));
 app.use('/api/departments', require('./routes/departments'));
+app.use('/api/campuses', require('./routes/campuses'));
 app.use('/api/courses', require('./routes/courses'));
 app.use('/api/levels', require('./routes/levels'));
 app.use('/api/curriculum-plans', require('./routes/curriculumPlans'));
@@ -35,7 +36,6 @@ app.use('/api/attendance', require('./routes/attendance'));
 app.use('/api/ta-attendance', require('./routes/taAttendance'));
 app.use('/api/lecture-schedules', require('./routes/lectureSchedules'));
 app.use('/api/academic-calendar', require('./routes/academicCalendar'));
-app.use('/api/users', require('./routes/auth'));
 
 app.get('/{*splat}', (req, res) => {
   if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'Not found' });

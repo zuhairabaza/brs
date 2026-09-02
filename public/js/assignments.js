@@ -134,7 +134,7 @@ const AssignmentsModule = {
     const cohortSel = document.getElementById('asg-cohort');
     const filtered = this.getFilteredCohorts();
     cohortSel.innerHTML = filtered.length
-      ? '<option value="">-- اختر الدفعة --</option>' + filtered.map(c => `<option value="${c.id}">${c.name} (المستوى ${c.level_number})</option>`).join('')
+      ? '<option value="">-- اختر الدفعة --</option>' + filtered.map(c => `<option value="${c.id}">${cohortLabel(c)} (المستوى ${c.level_number})</option>`).join('')
       : '<option value="">-- لا توجد دفعات --</option>';
     document.getElementById('assignments-content').innerHTML = '';
   },

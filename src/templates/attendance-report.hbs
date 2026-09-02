@@ -121,6 +121,7 @@
     <div class="uni-name">{{university.name_ar}}</div>
     <div class="report-title">تقرير الحضور الأسبوعي</div>
     <div class="filters-bar">
+      {{#if filters.campus_name}}<span class="chip">المجمع: {{filters.campus_name}}</span>{{/if}}
       {{#if filters.college_name}}<span class="chip">الكلية: {{filters.college_name}}</span>{{/if}}
       {{#if filters.dept_name}}<span class="chip">القسم: {{filters.dept_name}}</span>{{/if}}
       {{#if filters.level_label}}<span class="chip">{{filters.level_label}}</span>{{/if}}

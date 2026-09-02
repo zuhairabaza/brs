@@ -3,6 +3,7 @@ const App = {
   routes: {
     'dashboard':    { handler: () => App.showDashboard(),      roles: ['admin', 'coordinator', 'viewer'] },
     'colleges':     { handler: () => CollegesModule.render(),  roles: ['admin'] },
+    'campuses':     { handler: () => CampusesModule.render(),  roles: ['admin'] },
     'courses':      { handler: () => CoursesModule.render(),   roles: ['admin', 'coordinator', 'viewer'] },
     'plans':        { handler: () => CurriculumPlansModule.render(), roles: ['admin', 'coordinator', 'viewer'] },
     'cohorts':      { handler: () => CohortsModule.render(),   roles: ['admin', 'coordinator', 'viewer'] },
@@ -43,6 +44,7 @@ const App = {
     document.getElementById('login-page').classList.add('d-none');
     document.getElementById('main-app').classList.remove('d-none');
     App.buildNav();
+    CampusesModule.renderFilterBar();
     App.navigate();
   },
 
@@ -53,6 +55,7 @@ const App = {
     const topNavItems = [
       { id: 'dashboard', icon: '&#127968;', label: 'الرئيسية', hint: 'الصفحة الرئيسية وملخص النظام' },
       { id: 'calendar', icon: '&#128467;', label: 'التقويم الدراسي', hint: 'إدارة العام الدراسي والفصول والامتحانات والعطلات' },
+      { id: 'campuses', icon: '&#127963;', label: 'المجمعات', hint: 'إدارة مجمعات وفروع الجامعة', roles: ['admin'] },
       { id: 'colleges', icon: '&#127963;', label: 'الكليات', hint: 'إدارة الكليات والأقسام الأكاديمية', roles: ['admin'] },
       { id: 'courses', icon: '&#128218;', label: 'بنك المقررات', hint: 'عرض وإضافة وتعديل المقررات الدراسية' },
       { id: 'plans', icon: '&#128203;', label: 'الخطط الدراسية', hint: 'إدارة خطط المناهج لكل قسم ومستوى' },
@@ -105,8 +108,9 @@ const App = {
 
     const roleLabel = Auth.roleLabel(role);
     const deptInfo = Auth.getDeptCode() ? ` (${Auth.getDeptCode()})` : '';
+    const campusInfo = Auth.user && Auth.user.campus_name ? ` &#128204; ${Auth.user.campus_name}` : '';
     document.getElementById('user-display').innerHTML =
-      `<span class="badge bg-light text-dark me-2">${roleLabel}${deptInfo}</span>${Auth.user.full_name}`;
+      `<span class="badge bg-light text-dark me-2">${roleLabel}${deptInfo}</span>${Auth.user.full_name}${campusInfo}`;
   },
 
   navigate() {
@@ -167,8 +171,8 @@ const App = {
     API.get('/weekly-periods').then(d => { const e = document.getElementById('stat-weekly'); if (e) e.textContent = d.length || 0; }).catch(() => {});
     API.get('/academic-calendar/years').then(d => { const e = document.getElementById('stat-calendar'); if (e) e.textContent = (d.find(y => y.is_active) || d[0] || {}).name_ar || (d.length || 0); }).catch(() => {});
     API.get('/curriculum-plans').then(d => { const e = document.getElementById('stat-plans'); if (e) e.textContent = d.length || 0; }).catch(() => {});
-    API.get('/reports/weekly/5').then(() => { const e = document.getElementById('stat-reports'); if (e) e.textContent = '5'; }).catch(() => {});
-    API.get('/users').then(d => { const e = document.getElementById('stat-users'); if (e) e.textContent = d.length || 0; }).catch(() => {});
+    API.get('/weekly-entries').then(d => { const e = document.getElementById('stat-reports'); if (e) e.textContent = d.length || 0; }).catch(() => {});
+    API.get('/auth/users').then(d => { const e = document.getElementById('stat-users'); if (e) e.textContent = d.length || 0; }).catch(() => {});
   },
 
   usersState: { users: [], search: '', role: '', status: '', tab: 'users' },
@@ -356,6 +360,7 @@ const App = {
               <th>المستخدم</th>
               <th>الدور</th>
               <th>القسم</th>
+              <th>المجمع</th>
               <th>آخر دخول</th>
               <th class="center">الحالة</th>
               <th class="center" style="width:150px">إجراءات</th>
@@ -383,6 +388,7 @@ const App = {
           </td>
           <td><span class="badge bg-${u.role === 'admin' ? 'danger' : u.role === 'coordinator' ? 'warning' : 'secondary'}">${Auth.roleLabel(u.role)}</span></td>
           <td>${u.department_code ? `<span class="um-dept-chip">${App.umEsc(u.department_code)}</span>` : '<span class="text-muted">&mdash;</span>'}</td>
+          <td>${u.campus_name ? `<span class="um-dept-chip">${App.umEsc(u.campus_name)}</span>` : '<span class="text-muted">&mdash;</span>'}</td>
           <td class="small">${lastLogin}</td>
           <td class="center">${u.is_active ? '<span class="badge bg-success">نشط</span>' : '<span class="badge bg-secondary">معطّل</span>'}</td>
           <td class="text-nowrap center">
@@ -523,6 +529,16 @@ const App = {
     }).catch(e => alert(e.message));
   },
 
+  campusOptions(selected) {
+    const list = CampusesModule.state.list;
+    let opts = '<option value="">بدون مجمع</option>';
+    for (const c of list) {
+      if (!c.is_active) continue;
+      opts += `<option value="${c.id}"${c.id == selected ? ' selected' : ''}>${c.name_ar}</option>`;
+    }
+    return opts;
+  },
+
   showAddUser() {
     const body = `
       <div class="row g-3">
@@ -545,6 +561,11 @@ const App = {
             <option value="coordinator">منسّق قسم</option>
             <option value="admin">مسؤول النظام</option>
           </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">المجمع</label>
+          <select class="form-select" id="um-add-campus">${App.campusOptions('')}</select>
+          <div class="form-text">اختياري - حدد مجمع المنسّق ليكون مقيداً به تلقائياً</div>
         </div>
         <div class="col-md-6">
           <label class="form-label">رمز القسم</label>
@@ -582,6 +603,11 @@ const App = {
           </select>
         </div>
         <div class="col-md-6">
+          <label class="form-label">المجمع</label>
+          <select class="form-select" id="um-edit-campus">${App.campusOptions(u.campus_id)}</select>
+          <div class="form-text">اختياري - حدد مجمع المنسّق ليكون مقيداً به تلقائياً</div>
+        </div>
+        <div class="col-md-6">
           <label class="form-label">رمز القسم</label>
           <input type="text" class="form-control" id="um-edit-dept" value="${App.umEsc(u.department_code || '')}" placeholder="CS, IS, IT">
           <div class="form-text">اختياري - يُستخدم أساساً لتحديد قسم المنسّق</div>
@@ -601,7 +627,8 @@ const App = {
       password: document.getElementById('um-add-password').value,
       full_name: document.getElementById('um-add-fullname').value.trim(),
       role: document.getElementById('um-add-role').value,
-      department_code: document.getElementById('um-add-dept').value.trim() || null
+      department_code: document.getElementById('um-add-dept').value.trim() || null,
+      campus_id: document.getElementById('um-add-campus').value || null
     };
     if (!data.username || !data.password || !data.full_name) { alert('يرجى ملء جميع الحقول الإلزامية المميزة بنجمة'); return; }
     try {
@@ -617,7 +644,8 @@ const App = {
     const data = {
       full_name: document.getElementById('um-edit-fullname').value.trim(),
       role: document.getElementById('um-edit-role').value,
-      department_code: document.getElementById('um-edit-dept').value.trim() || null
+      department_code: document.getElementById('um-edit-dept').value.trim() || null,
+      campus_id: document.getElementById('um-edit-campus').value || null
     };
     const password = document.getElementById('um-edit-password').value;
     if (password) data.password = password;
@@ -654,5 +682,10 @@ const App = {
     } catch (e) { alert(e.message); }
   }
 };
+
+function cohortLabel(c) {
+  const name = c.cohort_name || c.name || '';
+  return c.campus_name ? name + ' (' + c.campus_name + ')' : name;
+}
 
 document.addEventListener('DOMContentLoaded', () => App.init());

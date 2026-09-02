@@ -15,7 +15,7 @@ function asDate(v) {
 }
 
 class ReportService {
-  async generateWeeklyReport({ college_id, dept_id, level_id, cohort_id, term_id, week_number }) {
+  async generateWeeklyReport({ college_id, dept_id, level_id, cohort_id, term_id, week_number, campus_id }) {
     const termInfo = await this.getTermWeeks(term_id);
     const weeks = termInfo.weeks;
     const week = weeks.find(w => w.week_number === Number(week_number));
@@ -27,7 +27,7 @@ class ReportService {
     if (college_id) collegesQuery = collegesQuery.where('colleges.id', college_id);
     const colleges = await collegesQuery;
 
-    const baseFilters = await this.resolveFilterNames({ college_id, dept_id, level_id, cohort_id });
+    const baseFilters = await this.resolveFilterNames({ college_id, dept_id, level_id, cohort_id, campus_id });
 
     const report = {
       university: {
@@ -80,6 +80,7 @@ class ReportService {
         for (const plan of plans) {
           let cohortsQuery = db('cohorts').where('plan_id', plan.id);
           if (cohort_id) cohortsQuery = cohortsQuery.where('cohorts.id', cohort_id);
+          if (campus_id) cohortsQuery = cohortsQuery.where('cohorts.campus_id', campus_id);
           const cohorts = await cohortsQuery;
           for (const cohort of cohorts) {
             const cohortData = await this.buildCohortReport(cohort, week.date_from, week.date_to, termInfo.total_weeks);
@@ -318,7 +319,7 @@ class ReportService {
     };
   }
 
-  async generateAttendanceWeeklyReport({ college_id, dept_id, level_id, cohort_id, term_id, week_number }) {
+  async generateAttendanceWeeklyReport({ college_id, dept_id, level_id, cohort_id, term_id, week_number, campus_id }) {
     const termInfo = await this.getTermWeeks(term_id);
     const weeks = termInfo.weeks;
     const week = weeks.find(w => w.week_number === Number(week_number));
@@ -345,6 +346,7 @@ class ReportService {
     if (dept_id) cohortsQuery = cohortsQuery.where('curriculum_plans.department_id', dept_id);
     if (level_id) cohortsQuery = cohortsQuery.where('curriculum_plans.level_id', level_id);
     if (cohort_id) cohortsQuery = cohortsQuery.where('cohorts.id', cohort_id);
+    if (campus_id) cohortsQuery = cohortsQuery.where('cohorts.campus_id', campus_id);
     const cohorts = await cohortsQuery;
 
     const report = {
@@ -352,7 +354,7 @@ class ReportService {
         name_ar: uniRow?.uni_name_ar || 'جامعة البيان',
         logo_path: uniRow?.logo_path || '/img/university-logo.png'
       },
-      filters: await this.resolveFilterNames({ college_id, dept_id, level_id, cohort_id }),
+      filters: await this.resolveFilterNames({ college_id, dept_id, level_id, cohort_id, campus_id }),
       term: { ...termInfo.term, total_weeks: termInfo.total_weeks },
       week,
       total_weeks: termInfo.total_weeks,
@@ -368,8 +370,8 @@ class ReportService {
     return report;
   }
 
-  async resolveFilterNames({ college_id, dept_id, level_id, cohort_id, semester }) {
-    const names = { college_name: '', dept_name: '', level_label: '', cohort_name: '', semester_label: '' };
+  async resolveFilterNames({ college_id, dept_id, level_id, cohort_id, semester, campus_id }) {
+    const names = { college_name: '', dept_name: '', level_label: '', cohort_name: '', semester_label: '', campus_name: '' };
     if (college_id) {
       const c = await db('colleges').where('id', college_id).first();
       names.college_name = c ? c.name_ar : '';
@@ -386,10 +388,14 @@ class ReportService {
       const co = await db('cohorts').where('id', cohort_id).first();
       names.cohort_name = co ? co.name : '';
     }
+    if (campus_id) {
+      const cp = await db('campuses').where('id', campus_id).first();
+      names.campus_name = cp ? cp.name_ar : '';
+    }
     if (semester) {
       names.semester_label = Number(semester) === 2 ? 'الفصل الثاني' : 'الفصل الأول';
     }
-    names.any = !!(names.college_name || names.dept_name || names.level_label || names.cohort_name || names.semester_label);
+    names.any = !!(names.college_name || names.dept_name || names.level_label || names.cohort_name || names.semester_label || names.campus_name);
     return names;
   }
 

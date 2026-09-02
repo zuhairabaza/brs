@@ -67,6 +67,39 @@ body {
   font-weight: 600;
 }
 
+/* Campus filter in navbar */
+.campus-filter .campus-filter-group {
+  width: 200px;
+  direction: rtl;
+}
+.campus-filter .campus-filter-label {
+  background: rgba(255,255,255,.15);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.25);
+}
+.campus-filter .campus-filter-select {
+  background: rgba(255,255,255,.15);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.25);
+  font-weight: 600;
+}
+.campus-filter .campus-filter-select option {
+  color: #000;
+}
+.campus-filter .campus-lock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.25);
+  color: #fff;
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 13px;
+  font-weight: 600;
+white-space: nowrap;
+}
+
 /* Dashboard tiles */
 .dash-tile {
   border-radius: 10px;

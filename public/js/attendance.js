@@ -255,7 +255,7 @@ const AttendanceModule = {
           <td>${r.college_name_ar || '-'}</td>
           <td>${r.dept_name_ar || '-'}</td>
           <td class="center">${r.level_number || '-'}</td>
-          <td>${r.cohort_name || '-'}</td>
+          <td>${cohortLabel(r)}</td>
           <td>${r.course_name_ar || r.course_name_en || '-'}</td>
           <td>${instNames}</td>
           <td class="center">
@@ -454,7 +454,7 @@ const AttendanceModule = {
           <label class="form-label form-label-sm">الدفعة:</label>
           <select class="form-select form-select-sm" id="att-mark-cohort" onchange="AttendanceModule.loadMarkMode()">
             <option value="">-- اختر الدفعة --</option>
-            ${this.getFilteredCohorts().map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+            ${this.getFilteredCohorts().map(c => `<option value="${c.id}">${cohortLabel(c)}</option>`).join('')}
           </select>
         </div>
         <div class="col-md-3">
@@ -534,12 +534,12 @@ const AttendanceModule = {
     const today = new Date().toISOString().split('T')[0];
 
     let cohortOptions = this.getFilteredCohorts()
-      .map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      .map(c => `<option value="${c.id}">${cohortLabel(c)}</option>`).join('');
 
     let assignmentOptions = '';
     if (this.assignments.length > 0) {
       assignmentOptions = this.assignments.map(a =>
-        `<option value="${a.id}">${a.course_name_ar || a.course_name_en} - ${a.cohort_name || ''}</option>`
+        `<option value="${a.id}">${a.course_name_ar || a.course_name_en} - ${cohortLabel(a)}</option>`
       ).join('');
     }
 
@@ -700,7 +700,7 @@ const AttendanceModule = {
           </div>
           <div class="modal-body">
             <div class="mb-2"><strong>المقرر:</strong> ${record.course_name_ar || record.course_name_en || '-'}</div>
-            <div class="mb-2"><strong>الدفعة:</strong> ${record.cohort_name || '-'}</div>
+            <div class="mb-2"><strong>الدفعة:</strong> ${cohortLabel(record)}</div>
             <hr>
             <div class="mb-3">
               <label class="form-label">التاريخ:</label>
