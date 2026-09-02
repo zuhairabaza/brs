@@ -1,5 +1,6 @@
 import React from 'react';
-import { StatusBar, ActivityIndicator, View, StyleSheet } from 'react-native';
+import { ActivityIndicator, View, StyleSheet } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
@@ -64,7 +65,7 @@ function AppNavigator() {
 export default function App() {
   return (
     <AuthProvider>
-      <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
+      <StatusBar style="light" backgroundColor={COLORS.primary} />
       <NavigationContainer>
         <AppNavigator />
       </NavigationContainer>

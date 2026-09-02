@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 23, 2026 at 10:10 AM
+-- Generation Time: Sep 02, 2026 at 09:27 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `brs_db`
+-- Database: `bayanonl_brs_db`
 --
 
 -- --------------------------------------------------------
@@ -236,7 +236,42 @@ INSERT INTO `audit_logs` (`id`, `user_name`, `action`, `entity_type`, `entity_id
 (91, 'system', 'POST', 'attendance', 34, '{\"url\":\"/api/attendance\",\"body\":{\"assignment_id\":19,\"date\":\"2026-08-23\",\"status\":\"present\",\"notes\":\"\"}}', '2026-08-23 07:15:33'),
 (92, 'system', 'POST', 'ta-attendance', 1, '{\"url\":\"/api/ta-attendance\",\"body\":{\"assignment_id\":18,\"date\":\"2026-08-23\",\"status\":\"present\",\"notes\":\"\"}}', '2026-08-23 07:17:17'),
 (93, 'system', 'POST', 'ta-attendance', 2, '{\"url\":\"/api/ta-attendance\",\"body\":{\"assignment_id\":18,\"date\":\"2026-08-25\",\"status\":\"absent\",\"notes\":\"test\"}}', '2026-08-23 07:36:29'),
-(94, 'system', 'DELETE', '2', 2, '{\"url\":\"/api/ta-attendance/2\"}', '2026-08-23 07:37:47');
+(94, 'system', 'DELETE', '2', 2, '{\"url\":\"/api/ta-attendance/2\"}', '2026-08-23 07:37:47'),
+(95, 'system', 'POST', 'attendance', 35, '{\"url\":\"/api/attendance\",\"body\":{\"assignment_id\":17,\"date\":\"2026-08-25\",\"status\":\"present\",\"notes\":\"\"}}', '2026-08-25 09:46:10'),
+(96, 'system', 'POST', 'attendance', 35, '{\"url\":\"/api/attendance\",\"body\":{\"assignment_id\":17,\"date\":\"2026-08-25\",\"status\":\"present\",\"notes\":\"تعويضية\"}}', '2026-08-25 09:49:14'),
+(97, 'system', 'POST', 'attendance', 36, '{\"url\":\"/api/attendance\",\"body\":{\"assignment_id\":18,\"date\":\"2026-08-25\",\"status\":\"present\",\"notes\":\"\",\"has_midterm\":false,\"has_quiz\":true,\"has_seminar\":false,\"has_test\":false}}', '2026-08-25 11:53:01'),
+(98, 'system', 'POST', 'ta-attendance', 3, '{\"url\":\"/api/ta-attendance\",\"body\":{\"assignment_id\":18,\"date\":\"2026-08-25\",\"status\":\"present\",\"notes\":\"\"}}', '2026-08-25 11:54:09'),
+(99, 'system', 'POST', 'instructors', 10, '{\"url\":\"/api/instructors\",\"body\":{\"first_name\":\"X\",\"last_name\":\"Y\",\"title\":\"أ.\",\"campus_id\":2}}', '2026-09-02 00:41:38'),
+(100, 'system', 'DELETE', '10', 10, '{\"url\":\"/api/instructors/10\"}', '2026-09-02 00:46:06'),
+(101, 'system', 'POST', 'campuses', 5, '{\"url\":\"/api/campuses\",\"body\":{\"name_ar\":\"مجمع تجريبي\",\"name_en\":\"Test Campus\",\"code\":\"TST\",\"university_id\":1,\"is_active\":true}}', '2026-09-02 00:46:06'),
+(102, 'system', 'DELETE', '5', 5, '{\"url\":\"/api/campuses/5\"}', '2026-09-02 00:46:06');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `campuses`
+--
+
+CREATE TABLE `campuses` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `name_ar` varchar(255) NOT NULL,
+  `name_en` varchar(255) NOT NULL,
+  `code` varchar(50) NOT NULL,
+  `university_id` int(10) UNSIGNED NOT NULL,
+  `is_active` tinyint(1) DEFAULT 1,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `campuses`
+--
+
+INSERT INTO `campuses` (`id`, `name_ar`, `name_en`, `code`, `university_id`, `is_active`, `created_at`, `updated_at`) VALUES
+(1, 'مجمع الخرطوم', 'Khartoum Campus', 'KRT', 1, 1, '2026-09-02 00:38:29', '2026-09-02 00:38:29'),
+(2, 'مجمع بورتسودان', 'Port Sudan Campus', 'PTS', 1, 1, '2026-09-02 00:38:29', '2026-09-02 00:38:29'),
+(3, 'مجمع القاهرة', 'Cairo Campus', 'CAI', 1, 1, '2026-09-02 00:38:29', '2026-09-02 00:38:29'),
+(4, 'مجمع الرياض', 'Riyadh Campus', 'RUH', 1, 1, '2026-09-02 00:38:29', '2026-09-02 00:38:29');
 
 -- --------------------------------------------------------
 
@@ -251,15 +286,18 @@ CREATE TABLE `cohorts` (
   `academic_year` int(11) NOT NULL,
   `semester` int(11) NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp()
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `campus_id` int(10) UNSIGNED DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `cohorts`
 --
 
-INSERT INTO `cohorts` (`id`, `plan_id`, `name`, `academic_year`, `semester`, `created_at`, `updated_at`) VALUES
-(3, 3, 'BBE1', 2026, 1, '2026-08-22 14:09:50', '2026-08-22 14:09:50');
+INSERT INTO `cohorts` (`id`, `plan_id`, `name`, `academic_year`, `semester`, `created_at`, `updated_at`, `campus_id`) VALUES
+(3, 3, 'BBE1-KRT', 2026, 1, '2026-08-22 14:09:50', '2026-08-22 14:09:50', 1),
+(12, 3, 'BBE1-PTS', 2026, 1, '2026-09-02 00:58:52', '2026-09-02 00:58:52', 2),
+(13, 3, 'BBE2-PTS', 2026, 1, '2026-09-02 00:58:52', '2026-09-02 00:58:52', 2);
 
 -- --------------------------------------------------------
 
@@ -288,7 +326,23 @@ INSERT INTO `cohort_course_schedules` (`id`, `cohort_id`, `course_id`, `order_in
 (15, 3, 34, 5, '2026-08-22 14:09:50', '2026-08-22 14:09:50'),
 (16, 3, 1, 6, '2026-08-22 14:09:50', '2026-08-22 14:09:50'),
 (17, 3, 35, 7, '2026-08-22 14:09:50', '2026-08-22 14:09:50'),
-(18, 3, 36, 8, '2026-08-22 14:09:50', '2026-08-22 14:09:50');
+(18, 3, 36, 8, '2026-08-22 14:09:50', '2026-08-22 14:09:50'),
+(19, 12, 30, 1, '2026-09-02 06:07:10', '2026-09-02 06:07:10'),
+(20, 12, 29, 2, '2026-09-02 06:07:10', '2026-09-02 06:07:10'),
+(21, 12, 28, 3, '2026-09-02 06:07:10', '2026-09-02 06:07:10'),
+(22, 12, 33, 4, '2026-09-02 06:07:10', '2026-09-02 06:07:10'),
+(23, 12, 34, 5, '2026-09-02 06:07:10', '2026-09-02 06:07:10'),
+(24, 12, 1, 6, '2026-09-02 06:07:10', '2026-09-02 06:07:10'),
+(25, 12, 35, 7, '2026-09-02 06:07:10', '2026-09-02 06:07:10'),
+(26, 12, 36, 8, '2026-09-02 06:07:10', '2026-09-02 06:07:10'),
+(27, 13, 30, 1, '2026-09-02 06:07:10', '2026-09-02 06:07:10'),
+(28, 13, 29, 2, '2026-09-02 06:07:10', '2026-09-02 06:07:10'),
+(29, 13, 28, 3, '2026-09-02 06:07:10', '2026-09-02 06:07:10'),
+(30, 13, 33, 4, '2026-09-02 06:07:10', '2026-09-02 06:07:10'),
+(31, 13, 34, 5, '2026-09-02 06:07:10', '2026-09-02 06:07:10'),
+(32, 13, 1, 6, '2026-09-02 06:07:10', '2026-09-02 06:07:10'),
+(33, 13, 35, 7, '2026-09-02 06:07:10', '2026-09-02 06:07:10'),
+(34, 13, 36, 8, '2026-09-02 06:07:10', '2026-09-02 06:07:10');
 
 -- --------------------------------------------------------
 
@@ -502,23 +556,24 @@ CREATE TABLE `instructors` (
   `title` enum('د.','أ.','م.','') DEFAULT '',
   `email` varchar(255) DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp()
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `campus_id` int(10) UNSIGNED DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `instructors`
 --
 
-INSERT INTO `instructors` (`id`, `first_name`, `last_name`, `title`, `email`, `created_at`, `updated_at`) VALUES
-(1, 'ريمون', 'شوقي', 'د.', 'raymond@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14'),
-(2, 'زهير', 'اباظة', 'أ.', 'zuhair@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14'),
-(3, 'محمد', 'حامد', 'أ.', 'mohamed@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14'),
-(4, 'سارة', 'ال GOODMAN', 'د.', 'sara@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14'),
-(5, 'أحمد', 'الرشيدي', 'أ.', 'ahmed@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14'),
-(6, 'فاطمة', 'العليمي', 'د.', 'fatima@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14'),
-(7, 'خالد', 'المطيري', 'أ.', 'khaled@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14'),
-(8, 'نورة', 'العتيبي', 'د.', 'noura@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14'),
-(9, 'احمد', 'محمد نجيب', 'د.', 'Ahmed@gmail.com', '2026-08-21 18:04:47', '2026-08-21 18:04:47');
+INSERT INTO `instructors` (`id`, `first_name`, `last_name`, `title`, `email`, `created_at`, `updated_at`, `campus_id`) VALUES
+(1, 'ريمون', 'شوقي', 'د.', 'raymond@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14', 1),
+(2, 'زهير', 'اباظة', 'أ.', 'zuhair@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14', 1),
+(3, 'محمد', 'حامد', 'أ.', 'mohamed@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14', 1),
+(4, 'سارة', 'ال GOODMAN', 'د.', 'sara@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14', 1),
+(5, 'أحمد', 'الرشيدي', 'أ.', 'ahmed@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14', 1),
+(6, 'فاطمة', 'العليمي', 'د.', 'fatima@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14', 1),
+(7, 'خالد', 'المطيري', 'أ.', 'khaled@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14', 1),
+(8, 'نورة', 'العتيبي', 'د.', 'noura@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14', 1),
+(9, 'احمد', 'محمد نجيب', 'د.', 'Ahmed@gmail.com', '2026-08-21 18:04:47', '2026-08-21 18:04:47', 1);
 
 -- --------------------------------------------------------
 
@@ -535,25 +590,31 @@ CREATE TABLE `instructor_attendance` (
   `notes` text DEFAULT NULL,
   `recorded_by` int(10) UNSIGNED DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp()
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `has_midterm` tinyint(1) DEFAULT 0,
+  `has_quiz` tinyint(1) DEFAULT 0,
+  `has_seminar` tinyint(1) DEFAULT 0,
+  `has_test` tinyint(1) DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `instructor_attendance`
 --
 
-INSERT INTO `instructor_attendance` (`id`, `assignment_id`, `date`, `status`, `lectures_delivered`, `notes`, `recorded_by`, `created_at`, `updated_at`) VALUES
-(24, 16, '2026-08-15', 'present', 0, '', 1, '2026-08-22 14:15:10', '2026-08-22 14:15:10'),
-(25, 17, '2026-08-15', 'present', 0, '', 1, '2026-08-22 14:15:27', '2026-08-22 14:15:27'),
-(26, 18, '2026-08-16', 'excused', 0, '', 1, '2026-08-22 14:16:13', '2026-08-22 14:16:13'),
-(27, 13, '2026-08-16', 'present', 0, '', 1, '2026-08-22 14:16:34', '2026-08-22 14:16:34'),
-(28, 19, '2026-08-16', 'absent', 0, '', 1, '2026-08-22 14:16:56', '2026-08-22 14:16:56'),
-(29, 20, '2026-08-17', 'present', 0, '', 1, '2026-08-22 14:17:10', '2026-08-22 14:17:10'),
-(30, 16, '2026-08-22', 'present', 0, '', 1, '2026-08-22 14:17:36', '2026-08-22 14:17:36'),
-(31, 17, '2026-08-22', 'excused', 0, '', 1, '2026-08-22 14:17:49', '2026-08-22 14:17:49'),
-(32, 18, '2026-08-23', 'present', 0, '', 1, '2026-08-23 07:15:09', '2026-08-23 07:15:09'),
-(33, 13, '2026-08-23', 'present', 0, '', 1, '2026-08-23 07:15:23', '2026-08-23 07:15:23'),
-(34, 19, '2026-08-23', 'present', 0, '', 1, '2026-08-23 07:15:33', '2026-08-23 07:15:33');
+INSERT INTO `instructor_attendance` (`id`, `assignment_id`, `date`, `status`, `lectures_delivered`, `notes`, `recorded_by`, `created_at`, `updated_at`, `has_midterm`, `has_quiz`, `has_seminar`, `has_test`) VALUES
+(24, 16, '2026-08-15', 'present', 0, '', 1, '2026-08-22 14:15:10', '2026-08-22 14:15:10', 0, 0, 0, 0),
+(25, 17, '2026-08-15', 'present', 0, '', 1, '2026-08-22 14:15:27', '2026-08-22 14:15:27', 0, 0, 0, 0),
+(26, 18, '2026-08-16', 'excused', 0, '', 1, '2026-08-22 14:16:13', '2026-08-22 14:16:13', 0, 0, 0, 0),
+(27, 13, '2026-08-16', 'present', 0, '', 1, '2026-08-22 14:16:34', '2026-08-22 14:16:34', 0, 0, 0, 0),
+(28, 19, '2026-08-16', 'absent', 0, '', 1, '2026-08-22 14:16:56', '2026-08-22 14:16:56', 0, 0, 0, 0),
+(29, 20, '2026-08-17', 'present', 0, '', 1, '2026-08-22 14:17:10', '2026-08-22 14:17:10', 0, 0, 0, 0),
+(30, 16, '2026-08-22', 'present', 0, '', 1, '2026-08-22 14:17:36', '2026-08-22 14:17:36', 0, 0, 0, 0),
+(31, 17, '2026-08-22', 'excused', 0, '', 1, '2026-08-22 14:17:49', '2026-08-22 14:17:49', 0, 0, 0, 0),
+(32, 18, '2026-08-23', 'present', 0, '', 1, '2026-08-23 07:15:09', '2026-08-23 07:15:09', 0, 0, 0, 0),
+(33, 13, '2026-08-23', 'present', 0, '', 1, '2026-08-23 07:15:23', '2026-08-23 07:15:23', 0, 0, 0, 0),
+(34, 19, '2026-08-23', 'present', 0, '', 1, '2026-08-23 07:15:33', '2026-08-23 07:15:33', 0, 0, 0, 0),
+(35, 17, '2026-08-25', 'present', 0, 'تعويضية', 1, '2026-08-25 09:46:10', '2026-08-25 09:46:10', 0, 0, 0, 0),
+(36, 18, '2026-08-25', 'present', 0, '', 1, '2026-08-25 11:53:01', '2026-08-25 11:53:01', 0, 1, 0, 0);
 
 -- --------------------------------------------------------
 
@@ -595,7 +656,10 @@ INSERT INTO `knex_migrations` (`id`, `name`, `batch`, `migration_time`) VALUES
 (20, '020_add_date_to_weekly_entries.js', 3, '2026-08-19 19:52:43'),
 (21, '021_instructor_attendance.js', 4, '2026-08-20 07:22:59'),
 (22, '022_academic_calendar.js', 5, '2026-08-21 11:19:29'),
-(23, '023_ta_attendance.js', 6, '2026-08-22 14:45:55');
+(23, '023_ta_attendance.js', 6, '2026-08-22 14:45:55'),
+(24, '024_add_activities_to_instructor_attendance.js', 7, '2026-08-25 11:39:42'),
+(25, '025_campuses.js', 8, '2026-09-02 00:38:15'),
+(26, '026_campus_columns.js', 8, '2026-09-02 00:38:15');
 
 -- --------------------------------------------------------
 
@@ -740,7 +804,8 @@ CREATE TABLE `ta_attendance` (
 --
 
 INSERT INTO `ta_attendance` (`id`, `assignment_id`, `date`, `status`, `notes`, `recorded_by`, `created_at`, `updated_at`) VALUES
-(1, 18, '2026-08-23', 'present', '', 1, '2026-08-23 07:17:17', '2026-08-23 07:17:17');
+(1, 18, '2026-08-23', 'present', '', 1, '2026-08-23 07:17:17', '2026-08-23 07:17:17'),
+(3, 18, '2026-08-25', 'present', '', 1, '2026-08-25 11:54:09', '2026-08-25 11:54:09');
 
 -- --------------------------------------------------------
 
@@ -783,17 +848,18 @@ CREATE TABLE `teaching_assistants` (
   `last_name` varchar(255) NOT NULL,
   `email` varchar(255) DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp()
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `campus_id` int(10) UNSIGNED DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `teaching_assistants`
 --
 
-INSERT INTO `teaching_assistants` (`id`, `first_name`, `last_name`, `email`, `created_at`, `updated_at`) VALUES
-(1, 'محمد', 'حامد', 'ta.mohamed@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14'),
-(2, 'عمر', 'ال宿舎', 'ta.omar@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14'),
-(3, 'ليلى', 'الحسني', 'ta.layla@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14');
+INSERT INTO `teaching_assistants` (`id`, `first_name`, `last_name`, `email`, `created_at`, `updated_at`, `campus_id`) VALUES
+(1, 'محمد', 'حامد', 'ta.mohamed@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14', 1),
+(2, 'عمر', 'ال宿舎', 'ta.omar@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14', 1),
+(3, 'ليلى', 'الحسني', 'ta.layla@albayan.edu', '2026-08-19 17:16:14', '2026-08-19 17:16:14', 1);
 
 -- --------------------------------------------------------
 
@@ -833,19 +899,25 @@ CREATE TABLE `users` (
   `is_active` tinyint(1) DEFAULT 1,
   `last_login` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp()
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `campus_id` int(10) UNSIGNED DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `username`, `password_hash`, `full_name`, `role`, `department_code`, `is_active`, `last_login`, `created_at`, `updated_at`) VALUES
-(1, 'admin', '$2b$10$I79cV7bd8wsIh9LPkTvgyOrPrONkdBwXGcMEVETfT4FgoYNSflgOe', 'مسؤول النظام', 'admin', NULL, 1, '2026-08-23 08:06:47', '2026-08-19 17:16:15', '2026-08-19 17:16:15'),
-(2, 'cs_coord', '$2b$10$I79cV7bd8wsIh9LPkTvgyOrPrONkdBwXGcMEVETfT4FgoYNSflgOe', 'منسّق قسم علوم الحاسوب', 'coordinator', 'CS', 1, '2026-08-22 16:57:14', '2026-08-19 17:16:15', '2026-08-19 17:16:15'),
-(3, 'is_coord', '$2b$10$I79cV7bd8wsIh9LPkTvgyOrPrONkdBwXGcMEVETfT4FgoYNSflgOe', 'منسّق قسم نظم المعلومات', 'coordinator', 'IS', 1, '2026-08-19 17:16:15', '2026-08-19 17:16:15', '2026-08-19 17:16:15'),
-(4, 'viewer', '$2b$10$7BjQn3f.GUr8bw0Q90w9leJIFjHnDZ5T3UpORQVTmizGFQ2WU6goi', 'عبدالرحمن يوسف العلي', 'viewer', NULL, 1, '2026-08-23 08:05:47', '2026-08-19 17:16:15', '2026-08-19 17:16:15'),
-(5, 'bbe_coord', '$2b$10$bFaScRdPIekompQHZ/WVSOwqN3xGy6L6JNJ5oaqGY4jwHpuIQ.VWS', 'منسق قسم بكالريوس طبية', 'coordinator', 'BBE', 1, '2026-08-22 16:36:18', '2026-08-22 16:27:29', '2026-08-22 16:27:29');
+INSERT INTO `users` (`id`, `username`, `password_hash`, `full_name`, `role`, `department_code`, `is_active`, `last_login`, `created_at`, `updated_at`, `campus_id`) VALUES
+(1, 'admin', '$2b$10$I79cV7bd8wsIh9LPkTvgyOrPrONkdBwXGcMEVETfT4FgoYNSflgOe', 'مسؤول النظام', 'admin', NULL, 1, '2026-09-02 06:46:39', '2026-08-19 17:16:15', '2026-08-19 17:16:15', NULL),
+(2, 'cs_coord', '$2b$10$I79cV7bd8wsIh9LPkTvgyOrPrONkdBwXGcMEVETfT4FgoYNSflgOe', 'منسّق حاسوب', 'coordinator', 'CSIT', 1, '2026-09-02 06:39:14', '2026-08-19 17:16:15', '2026-08-19 17:16:15', 1),
+(3, 'is_coord', '$2b$10$I79cV7bd8wsIh9LPkTvgyOrPrONkdBwXGcMEVETfT4FgoYNSflgOe', 'منسّق قسم نظم المعلومات', 'coordinator', 'IS', 0, '2026-09-02 06:44:31', '2026-08-19 17:16:15', '2026-08-19 17:16:15', 1),
+(4, 'viewer', '$2b$10$7BjQn3f.GUr8bw0Q90w9leJIFjHnDZ5T3UpORQVTmizGFQ2WU6goi', 'د.عصام محمد', 'viewer', NULL, 1, '2026-09-02 06:33:44', '2026-08-19 17:16:15', '2026-08-19 17:16:15', NULL),
+(5, 'bbe_coord', '$2b$10$bFaScRdPIekompQHZ/WVSOwqN3xGy6L6JNJ5oaqGY4jwHpuIQ.VWS', 'منسق قسم بكالريوس طبية', 'coordinator', 'BBE', 0, '2026-09-02 06:43:44', '2026-08-22 16:27:29', '2026-08-22 16:27:29', NULL),
+(6, 'cs_pts', '$2b$10$I79cV7bd8wsIh9LPkTvgyOrPrONkdBwXGcMEVETfT4FgoYNSflgOe', 'منسّق الحاسوب - بورتسودان', 'coordinator', 'CS', 1, '2026-09-02 06:44:16', '2026-09-02 00:57:34', '2026-09-02 00:57:34', 2),
+(7, 'it_coord', '$2b$10$qQ1A1mx1msoFu0mdp4w5Megaxwgqp0AXXAaHnv8x5//P2FBQbG8ym', 'منسق قسم تقنية المعلومات', 'coordinator', 'IT', 0, '2026-09-02 06:40:23', '2026-09-02 06:36:58', '2026-09-02 06:36:58', 1),
+(8, 'ee_coord', '$2b$10$y1WEKb99SQ9A5VyRkE5t7uINdndgrTf7.rgcAGC.ms8RhlYNlSd5G', 'منسق الهندسة', 'coordinator', 'EE', 1, '2026-09-02 06:45:06', '2026-09-02 06:41:28', '2026-09-02 06:41:28', 1),
+(9, 'ba_coord', '$2b$10$6/qZc5ZoXoCR1J2t2.qKMO52B537AgZ5.A1KRDeTfnzTJLp841SXW', 'منسق إدارة', 'coordinator', 'BA', 1, '2026-09-02 06:42:22', '2026-09-02 06:42:22', '2026-09-02 06:42:22', 1),
+(10, 'hu_coord', '$2b$10$0WY.63zjRtitai/T3ajQcuHKUeD9vkpXJT45OivpkWl6Co1Vp69/a', 'منسق الانسانية', 'coordinator', 'HU', 1, '2026-09-02 06:43:30', '2026-09-02 06:43:30', '2026-09-02 06:43:30', 1);
 
 -- --------------------------------------------------------
 
@@ -936,11 +1008,20 @@ ALTER TABLE `audit_logs`
   ADD PRIMARY KEY (`id`);
 
 --
+-- Indexes for table `campuses`
+--
+ALTER TABLE `campuses`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `campuses_code_unique` (`code`),
+  ADD KEY `campuses_university_id_foreign` (`university_id`);
+
+--
 -- Indexes for table `cohorts`
 --
 ALTER TABLE `cohorts`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `cohorts_plan_id_foreign` (`plan_id`);
+  ADD KEY `cohorts_plan_id_foreign` (`plan_id`),
+  ADD KEY `cohorts_campus_id_foreign` (`campus_id`);
 
 --
 -- Indexes for table `cohort_course_schedules`
@@ -985,7 +1066,8 @@ ALTER TABLE `departments`
 -- Indexes for table `instructors`
 --
 ALTER TABLE `instructors`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `instructors_campus_id_foreign` (`campus_id`);
 
 --
 -- Indexes for table `instructor_attendance`
@@ -1055,7 +1137,8 @@ ALTER TABLE `teaching_assignments`
 -- Indexes for table `teaching_assistants`
 --
 ALTER TABLE `teaching_assistants`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `teaching_assistants_campus_id_foreign` (`campus_id`);
 
 --
 -- Indexes for table `universities`
@@ -1068,7 +1151,8 @@ ALTER TABLE `universities`
 --
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `users_username_unique` (`username`);
+  ADD UNIQUE KEY `users_username_unique` (`username`),
+  ADD KEY `users_campus_id_foreign` (`campus_id`);
 
 --
 -- Indexes for table `weekly_entries`
@@ -1117,19 +1201,25 @@ ALTER TABLE `assignment_tas`
 -- AUTO_INCREMENT for table `audit_logs`
 --
 ALTER TABLE `audit_logs`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=95;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=103;
+
+--
+-- AUTO_INCREMENT for table `campuses`
+--
+ALTER TABLE `campuses`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `cohorts`
 --
 ALTER TABLE `cohorts`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT for table `cohort_course_schedules`
 --
 ALTER TABLE `cohort_course_schedules`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
 
 --
 -- AUTO_INCREMENT for table `colleges`
@@ -1159,19 +1249,19 @@ ALTER TABLE `departments`
 -- AUTO_INCREMENT for table `instructors`
 --
 ALTER TABLE `instructors`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT for table `instructor_attendance`
 --
 ALTER TABLE `instructor_attendance`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=37;
 
 --
 -- AUTO_INCREMENT for table `knex_migrations`
 --
 ALTER TABLE `knex_migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=27;
 
 --
 -- AUTO_INCREMENT for table `knex_migrations_lock`
@@ -1207,7 +1297,7 @@ ALTER TABLE `plan_courses`
 -- AUTO_INCREMENT for table `ta_attendance`
 --
 ALTER TABLE `ta_attendance`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `teaching_assignments`
@@ -1231,7 +1321,7 @@ ALTER TABLE `universities`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT for table `weekly_entries`
@@ -1270,9 +1360,16 @@ ALTER TABLE `assignment_tas`
   ADD CONSTRAINT `assignment_tas_ta_id_foreign` FOREIGN KEY (`ta_id`) REFERENCES `teaching_assistants` (`id`) ON DELETE CASCADE;
 
 --
+-- Constraints for table `campuses`
+--
+ALTER TABLE `campuses`
+  ADD CONSTRAINT `campuses_university_id_foreign` FOREIGN KEY (`university_id`) REFERENCES `universities` (`id`) ON DELETE CASCADE;
+
+--
 -- Constraints for table `cohorts`
 --
 ALTER TABLE `cohorts`
+  ADD CONSTRAINT `cohorts_campus_id_foreign` FOREIGN KEY (`campus_id`) REFERENCES `campuses` (`id`) ON DELETE SET NULL,
   ADD CONSTRAINT `cohorts_plan_id_foreign` FOREIGN KEY (`plan_id`) REFERENCES `curriculum_plans` (`id`) ON DELETE CASCADE;
 
 --
@@ -1300,6 +1397,12 @@ ALTER TABLE `curriculum_plans`
 --
 ALTER TABLE `departments`
   ADD CONSTRAINT `departments_college_id_foreign` FOREIGN KEY (`college_id`) REFERENCES `colleges` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `instructors`
+--
+ALTER TABLE `instructors`
+  ADD CONSTRAINT `instructors_campus_id_foreign` FOREIGN KEY (`campus_id`) REFERENCES `campuses` (`id`) ON DELETE SET NULL;
 
 --
 -- Constraints for table `instructor_attendance`
@@ -1340,6 +1443,18 @@ ALTER TABLE `ta_attendance`
 ALTER TABLE `teaching_assignments`
   ADD CONSTRAINT `teaching_assignments_cohort_id_foreign` FOREIGN KEY (`cohort_id`) REFERENCES `cohorts` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `teaching_assignments_course_id_foreign` FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `teaching_assistants`
+--
+ALTER TABLE `teaching_assistants`
+  ADD CONSTRAINT `teaching_assistants_campus_id_foreign` FOREIGN KEY (`campus_id`) REFERENCES `campuses` (`id`) ON DELETE SET NULL;
+
+--
+-- Constraints for table `users`
+--
+ALTER TABLE `users`
+  ADD CONSTRAINT `users_campus_id_foreign` FOREIGN KEY (`campus_id`) REFERENCES `campuses` (`id`) ON DELETE SET NULL;
 
 --
 -- Constraints for table `weekly_entries`

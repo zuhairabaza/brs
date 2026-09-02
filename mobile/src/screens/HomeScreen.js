@@ -5,12 +5,27 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  Alert,
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { COLORS, SPACING } from '../utils/theme';
+import { APP_VERSION } from '../config';
+
+const ROLE_MAP = {
+  admin: 'مدير النظام',
+  coordinator: 'منسق',
+  viewer: 'مشاهد',
+};
 
 export default function HomeScreen({ navigation }) {
   const { user, logout } = useAuth();
+
+  function handleLogout() {
+    Alert.alert('تسجيل الخروج', 'هل أنت متأكد من تسجيل الخروج؟', [
+      { text: 'إلغاء', style: 'cancel' },
+      { text: 'خروج', onPress: logout, style: 'destructive' },
+    ]);
+  }
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -21,9 +36,13 @@ export default function HomeScreen({ navigation }) {
 
       <View style={styles.userCard}>
         <Text style={styles.welcomeText}>مرحباً، {user?.full_name || user?.username}</Text>
-        <Text style={styles.roleText}>
-          {user?.role === 'admin' ? 'مدير النظام' : user?.role === 'coordinator' ? 'منسق' : 'مشاهد'}
-        </Text>
+        <Text style={styles.roleText}>{ROLE_MAP[user?.role] || user?.role}</Text>
+        {user?.campus_name ? (
+          <Text style={styles.campusText}>الفرع: {user.campus_name}</Text>
+        ) : null}
+        {user?.department_code ? (
+          <Text style={styles.deptText}>القسم: {user.department_code}</Text>
+        ) : null}
       </View>
 
       <Text style={styles.sectionTitle}>التقارير</Text>
@@ -54,9 +73,11 @@ export default function HomeScreen({ navigation }) {
         </View>
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.logoutBtn} onPress={logout}>
+      <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
         <Text style={styles.logoutText}>تسجيل الخروج</Text>
       </TouchableOpacity>
+
+      <Text style={styles.version}>BRS Mobile v{APP_VERSION}</Text>
     </ScrollView>
   );
 }
@@ -106,6 +127,19 @@ const styles = StyleSheet.create({
   },
   roleText: {
     fontSize: 13,
+    color: COLORS.textLight,
+    textAlign: 'center',
+    marginTop: SPACING.xs,
+  },
+  campusText: {
+    fontSize: 13,
+    color: COLORS.primary,
+    textAlign: 'center',
+    marginTop: SPACING.xs,
+    fontWeight: '600',
+  },
+  deptText: {
+    fontSize: 12,
     color: COLORS.textLight,
     textAlign: 'center',
     marginTop: SPACING.xs,
@@ -165,5 +199,12 @@ const styles = StyleSheet.create({
     color: COLORS.danger,
     fontSize: 14,
     fontWeight: '600',
+  },
+  version: {
+    color: COLORS.textLight,
+    textAlign: 'center',
+    marginTop: SPACING.xl,
+    fontSize: 12,
+    opacity: 0.6,
   },
 });

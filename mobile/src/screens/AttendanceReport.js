@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   TouchableOpacity,
   Alert,
+  RefreshControl,
 } from 'react-native';
 import api from '../api/client';
 import WeekSelector from '../components/WeekSelector';
@@ -40,6 +41,7 @@ export default function AttendanceReport() {
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     loadBaseData();
@@ -125,9 +127,61 @@ export default function AttendanceReport() {
     }
   }
 
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await loadBaseData();
+    if (selYear) {
+      await loadTerms();
+    }
+    if (selTerm) {
+      await loadWeeks();
+    }
+    if (selTerm && selWeek && selCollege && selDept) {
+      await loadReport();
+    }
+    setRefreshing(false);
+  }, [selYear, selTerm, selWeek, selCollege, selDept, selLevel, selCohort]);
+
   function getFilteredDepts() {
     if (!selCollege) return [];
     return departments.filter((d) => d.college_id == selCollege);
+  }
+
+  function getFilteredCohorts() {
+    if (!selDept) return [];
+    const dept = departments.find((d) => d.id == selDept);
+    if (!dept) return [];
+    let filtered = cohorts.filter((c) => c.dept_code === dept.code);
+    if (selLevel) {
+      filtered = filtered.filter((c) => c.level_number == selLevel);
+    }
+    return filtered;
+  }
+
+  function handleCollegeSelect(id) {
+    setSelCollege(id);
+    setSelDept('');
+    setSelLevel('');
+    setSelCohort('');
+    setReport(null);
+  }
+
+  function handleDeptSelect(id) {
+    setSelDept(id);
+    setSelLevel('');
+    setSelCohort('');
+    setReport(null);
+  }
+
+  function handleLevelSelect(id) {
+    setSelLevel(selLevel === id ? '' : id);
+    setSelCohort('');
+    setReport(null);
+  }
+
+  function handleCohortSelect(id) {
+    setSelCohort(selCohort === id ? '' : id);
+    setReport(null);
   }
 
   function getStatusColor(status) {
@@ -148,10 +202,13 @@ export default function AttendanceReport() {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.primary]} />}
+    >
       <Text style={styles.screenTitle}>تقرير الحضور الأسبوعي</Text>
 
-      {/* Filters */}
       <View style={styles.filterSection}>
         <Text style={styles.sectionLabel}>الفلاتر</Text>
 
@@ -161,7 +218,7 @@ export default function AttendanceReport() {
             <TouchableOpacity
               key={c.id}
               style={[styles.filterChip, selCollege == c.id && styles.filterChipActive]}
-              onPress={() => { setSelCollege(c.id); setSelDept(''); }}
+              onPress={() => handleCollegeSelect(c.id)}
             >
               <Text style={[styles.filterChipText, selCollege == c.id && styles.filterChipTextActive]}>
                 {c.name_ar}
@@ -178,7 +235,7 @@ export default function AttendanceReport() {
                 <TouchableOpacity
                   key={d.id}
                   style={[styles.filterChip, selDept == d.id && styles.filterChipActive]}
-                  onPress={() => setSelDept(d.id)}
+                  onPress={() => handleDeptSelect(d.id)}
                 >
                   <Text style={[styles.filterChipText, selDept == d.id && styles.filterChipTextActive]}>
                     {d.name_ar}
@@ -189,13 +246,54 @@ export default function AttendanceReport() {
           </>
         ) : null}
 
+        {selDept ? (
+          <>
+            <Text style={styles.filterLabel}>المستوى:</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipsScroll}>
+              {levels.map((l) => (
+                <TouchableOpacity
+                  key={l.id}
+                  style={[styles.filterChip, selLevel == l.id && styles.filterChipActive]}
+                  onPress={() => handleLevelSelect(l.id)}
+                >
+                  <Text style={[styles.filterChipText, selLevel == l.id && styles.filterChipTextActive]}>
+                    {l.name_ar}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </>
+        ) : null}
+
+        {selDept ? (
+          <>
+            <Text style={styles.filterLabel}>الفوج:</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipsScroll}>
+              {getFilteredCohorts().map((co) => (
+                <TouchableOpacity
+                  key={co.id}
+                  style={[styles.filterChip, selCohort == co.id && styles.filterChipActive]}
+                  onPress={() => handleCohortSelect(co.id)}
+                >
+                  <Text style={[styles.filterChipText, selCohort == co.id && styles.filterChipTextActive]}>
+                    {co.name}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+              {getFilteredCohorts().length === 0 ? (
+                <Text style={styles.noDataText}>لا توجد فوج</Text>
+              ) : null}
+            </ScrollView>
+          </>
+        ) : null}
+
         <Text style={styles.filterLabel}>العام الدراسي:</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipsScroll}>
           {years.map((y) => (
             <TouchableOpacity
               key={y.id}
               style={[styles.filterChip, selYear == y.id && styles.filterChipActive]}
-              onPress={() => { setSelYear(y.id); setSelTerm(''); setWeeks([]); setSelWeek(''); }}
+              onPress={() => { setSelYear(y.id); setSelTerm(''); setWeeks([]); setSelWeek(''); setReport(null); }}
             >
               <Text style={[styles.filterChipText, selYear == y.id && styles.filterChipTextActive]}>
                 {y.name_ar}
@@ -212,7 +310,7 @@ export default function AttendanceReport() {
                 <TouchableOpacity
                   key={t.id}
                   style={[styles.filterChip, selTerm == t.id && styles.filterChipActive]}
-                  onPress={() => { setSelTerm(t.id); setWeeks([]); setSelWeek(''); }}
+                  onPress={() => { setSelTerm(t.id); setWeeks([]); setSelWeek(''); setReport(null); }}
                 >
                   <Text style={[styles.filterChipText, selTerm == t.id && styles.filterChipTextActive]}>
                     {t.name_ar}
@@ -233,7 +331,6 @@ export default function AttendanceReport() {
         ) : null}
       </View>
 
-      {/* Report */}
       {loading ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={COLORS.primary} />
@@ -254,30 +351,28 @@ export default function AttendanceReport() {
             </Text>
           </View>
 
-          {/* Grand Totals */}
           <View style={styles.totalsCard}>
             <Text style={styles.totalsTitle}>الملخص العام</Text>
             <View style={styles.totalsRow}>
               <View style={styles.totalItem}>
-                <Text style={[styles.totalValue, { color: COLORS.success }]}>{report.grandTotals?.present}</Text>
+                <Text style={[styles.totalValue, { color: COLORS.success }]}>{report.grandTotals?.present || 0}</Text>
                 <Text style={styles.totalLabel}>حاضر</Text>
               </View>
               <View style={styles.totalItem}>
-                <Text style={[styles.totalValue, { color: COLORS.danger }]}>{report.grandTotals?.absent}</Text>
+                <Text style={[styles.totalValue, { color: COLORS.danger }]}>{report.grandTotals?.absent || 0}</Text>
                 <Text style={styles.totalLabel}>غائب</Text>
               </View>
               <View style={styles.totalItem}>
-                <Text style={[styles.totalValue, { color: COLORS.warning }]}>{report.grandTotals?.late}</Text>
+                <Text style={[styles.totalValue, { color: COLORS.warning }]}>{report.grandTotals?.late || 0}</Text>
                 <Text style={styles.totalLabel}>متأخر</Text>
               </View>
               <View style={styles.totalItem}>
-                <Text style={[styles.totalValue, { color: COLORS.info }]}>{report.grandTotals?.excused}</Text>
+                <Text style={[styles.totalValue, { color: COLORS.info }]}>{report.grandTotals?.excused || 0}</Text>
                 <Text style={styles.totalLabel}>بعذر</Text>
               </View>
             </View>
           </View>
 
-          {/* Cohorts */}
           {report.cohorts?.map((cohort) => (
             <View key={cohort.id} style={styles.cohortSection}>
               <View style={styles.cohortHeader}>
@@ -321,7 +416,6 @@ export default function AttendanceReport() {
                     <Text style={styles.noRecords}>لا توجد سجلات حضور لهذا الأسبوع</Text>
                   )}
 
-                  {/* Course Summary */}
                   {course.summary && (
                     <View style={styles.courseSummary}>
                       <Text style={styles.summaryLabel}>الملخص:</Text>
@@ -336,7 +430,12 @@ export default function AttendanceReport() {
             </View>
           ))}
         </View>
-      ) : selWeek ? null : (
+      ) : selWeek ? (
+        <View style={styles.emptyState}>
+          <ActivityIndicator size="small" color={COLORS.primary} />
+          <Text style={styles.emptyText}>جاري تحميل التقرير...</Text>
+        </View>
+      ) : (
         <View style={styles.emptyState}>
           <Text style={styles.emptyIcon}>📋</Text>
           <Text style={styles.emptyText}>اختر الفلاتر والأسبوع لعرض التقرير</Text>
@@ -422,6 +521,12 @@ const styles = StyleSheet.create({
   filterChipTextActive: {
     color: COLORS.white,
     fontWeight: '600',
+  },
+  noDataText: {
+    fontSize: 12,
+    color: COLORS.textLight,
+    fontStyle: 'italic',
+    paddingVertical: SPACING.sm,
   },
   reportHeader: {
     backgroundColor: COLORS.primary,

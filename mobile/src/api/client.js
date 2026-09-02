@@ -1,18 +1,17 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
-const BASE_URL = 'http://192.168.8.25:3000/api';
+import { API_BASE_URL, STORAGE_KEYS } from '../config';
 
 const api = axios.create({
-  baseURL: BASE_URL,
-  timeout: 15000,
+  baseURL: API_BASE_URL,
+  timeout: 20000,
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
 api.interceptors.request.use(async (config) => {
-  const token = await AsyncStorage.getItem('brs_token');
+  const token = await AsyncStorage.getItem(STORAGE_KEYS.TOKEN);
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -21,9 +20,9 @@ api.interceptors.request.use(async (config) => {
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     if (error.response?.status === 401) {
-      AsyncStorage.multiRemove(['brs_token', 'brs_user']);
+      await AsyncStorage.multiRemove([STORAGE_KEYS.TOKEN, STORAGE_KEYS.USER]);
     }
     return Promise.reject(error);
   }

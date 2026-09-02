@@ -10,19 +10,26 @@ export function AuthProvider({ children }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    loadStoredAuth();
+    validateStoredAuth();
   }, []);
 
-  async function loadStoredAuth() {
+  async function validateStoredAuth() {
     try {
       const storedToken = await storage.getToken();
       const storedUser = await storage.getUser();
       if (storedToken && storedUser) {
-        setToken(storedToken);
-        setUser(storedUser);
+        try {
+          const res = await api.get('/auth/me');
+          const freshUser = res.data;
+          await storage.setUser(freshUser);
+          setToken(storedToken);
+          setUser(freshUser);
+        } catch (e) {
+          await storage.clear();
+        }
       }
     } catch (e) {
-      console.error('Failed to load auth:', e);
+      console.error('Failed to validate auth:', e);
     } finally {
       setIsLoading(false);
     }
