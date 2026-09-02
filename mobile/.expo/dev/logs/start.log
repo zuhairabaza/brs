@@ -33,3 +33,16 @@
 {"_e":"expo:dev-tools-plugin:load","_t":1787663453908,"plugins":[]}
 {"_e":"metro:instantiate","_t":1787663461208,"atlas":false,"workers":6,"host":"::","port":8082}
 {"_e":"metro:client_log","_t":1787663635955,"level":"error","data":["Project is incompatible with this version of Expo Go\n\nThis project requires a newer version of Expo Go.\n\nHow to fix this error:\nDownload the latest version of Expo Go from the Play Store."]}
+{"_e":"root:init","_t":1788348790957,"format":"v0-jsonl","version":"57.0.18"}
+{"_e":"env:mode","_t":1788348790985,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1788348790989,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1788348796571,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../..\\..\\app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1788348801793,"serverRoot":"../..\\..","projectRoot":"../..\\..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1788348806930,"plugins":[]}
+{"_e":"metro:instantiate","_t":1788348818646,"atlas":false,"workers":6,"host":"::","port":8081}
+{"_e":"metro:client_log","_t":1788348877636,"level":"error","data":["Project is incompatible with this version of Expo Go\n\nThis project requires a newer version of Expo Go.\n\nHow to fix this error:\nDownload the latest version of Expo Go from the Play Store."]}
+{"_e":"metro:client_log","_t":1788348981678,"level":"error","data":["Project is incompatible with this version of Expo Go\n\nThis project requires a newer version of Expo Go.\n\nHow to fix this error:\nDownload the latest version of Expo Go from the Play Store."]}
+{"_e":"metro:client_log","_t":1788348981699,"level":"error","data":["Project is incompatible with this version of Expo Go\n\nThis project requires a newer version of Expo Go.\n\nHow to fix this error:\nDownload the latest version of Expo Go from the Play Store."]}
+{"_e":"root:init","_t":1788364529943,"format":"v0-jsonl","version":"57.0.18"}
+{"_e":"env:mode","_t":1788364529944,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1788364529948,"mode":"development","files":[],"env":{}}
