@@ -46,3 +46,105 @@
 {"_e":"root:init","_t":1788364529943,"format":"v0-jsonl","version":"57.0.18"}
 {"_e":"env:mode","_t":1788364529944,"nodeEnv":"development","babelEnv":"development","mode":"development"}
 {"_e":"env:load","_t":1788364529948,"mode":"development","files":[],"env":{}}
+{"_e":"root:init","_t":1788415881339,"format":"v0-jsonl","version":"57.0.18"}
+{"_e":"env:mode","_t":1788415881417,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1788415881553,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1788415896410,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../..\\..\\app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1788415921134,"serverRoot":"../..\\..","projectRoot":"../..\\..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1788415930991,"plugins":[]}
+{"_e":"metro:instantiate","_t":1788415949990,"atlas":false,"workers":6,"host":"::","port":8081}
+{"_e":"metro:client_log","_t":1788415974342,"level":"error","data":["Project is incompatible with this version of Expo Go\n\nThis project requires a newer version of Expo Go.\n\nHow to fix this error:\nDownload the latest version of Expo Go from the Play Store."]}
+{"_e":"metro:bundling:started","_t":1788416201153,"id":"5","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788416201154,"id":"5","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788416201174,"id":"5","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788416201184,"id":"5","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"metro:bundling:started","_t":1788416211226,"id":"6","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788416211227,"id":"6","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788416211229,"id":"6","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788416211232,"id":"6","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"metro:bundling:started","_t":1788416213292,"id":"7","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788416213292,"id":"7","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788416213296,"id":"7","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788416213300,"id":"7","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"metro:bundling:started","_t":1788416446053,"id":"9","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788416446062,"id":"9","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788416446064,"id":"9","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788416446067,"id":"9","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"metro:bundling:started","_t":1788416476462,"id":"a","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788416476462,"id":"a","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788416476464,"id":"a","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788416476468,"id":"a","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"metro:bundling:started","_t":1788416481573,"id":"b","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788416481574,"id":"b","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788416481576,"id":"b","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788416481578,"id":"b","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"metro:bundling:started","_t":1788416588582,"id":"c","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788416588582,"id":"c","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788416588586,"id":"c","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788416588620,"id":"c","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"metro:bundling:started","_t":1788416591302,"id":"d","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788416591302,"id":"d","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788416591306,"id":"d","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788416591310,"id":"d","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"metro:bundling:started","_t":1788416593515,"id":"e","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788416593516,"id":"e","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788416593518,"id":"e","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788416593522,"id":"e","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"metro:bundling:started","_t":1788416595282,"id":"f","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788416595282,"id":"f","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788416595286,"id":"f","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788416595291,"id":"f","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"metro:bundling:started","_t":1788416596965,"id":"g","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788416596965,"id":"g","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788416596969,"id":"g","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788416596972,"id":"g","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"metro:bundling:started","_t":1788416651228,"id":"h","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788416651228,"id":"h","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788416651232,"id":"h","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788416651236,"id":"h","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"metro:bundling:started","_t":1788416658529,"id":"i","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788416658529,"id":"i","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788416658533,"id":"i","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788416658536,"id":"i","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"root:init","_t":1788417194980,"format":"v0-jsonl","version":"57.0.21"}
+{"_e":"env:mode","_t":1788417195021,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1788417195062,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1788417204970,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../..\\..\\app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1788417222580,"serverRoot":"../..\\..","projectRoot":"../..\\..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1788417231182,"plugins":[]}
+{"_e":"metro:instantiate","_t":1788417249109,"atlas":false,"workers":6,"host":"::","port":8081}
+{"_e":"metro:bundling:started","_t":1788417281223,"id":"3","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788417281223,"id":"3","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788417281231,"id":"3","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788417281243,"id":"3","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"metro:bundling:started","_t":1788417289959,"id":"4","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788417289959,"id":"4","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788417289964,"id":"4","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788417289969,"id":"4","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"metro:bundling:started","_t":1788417291567,"id":"5","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788417291567,"id":"5","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788417291571,"id":"5","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788417291576,"id":"5","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"metro:bundling:started","_t":1788417293288,"id":"6","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788417293288,"id":"6","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788417293292,"id":"6","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788417293297,"id":"6","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"metro:bundling:started","_t":1788417355656,"id":"7","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788417355656,"id":"7","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788417355659,"id":"7","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788417355661,"id":"7","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"metro:bundling:started","_t":1788417359756,"id":"8","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788417359756,"id":"8","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788417359759,"id":"8","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788417359762,"id":"8","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
+{"_e":"root:init","_t":1788419848865,"format":"v0-jsonl","version":"57.0.21"}
+{"_e":"env:mode","_t":1788419848869,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1788419848875,"mode":"development","files":[],"env":{}}
+{"_e":"devserver:start","_t":1788419852805,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../..\\..\\app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1788419860115,"serverRoot":"../..\\..","projectRoot":"../..\\..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"expo:dev-tools-plugin:load","_t":1788419863823,"plugins":[]}
+{"_e":"metro:instantiate","_t":1788419876310,"atlas":false,"workers":6,"host":"::","port":8081}
+{"_e":"metro:bundling:started","_t":1788419889836,"id":"3","platform":"android","environment":null,"entry":"App.js"}
+{"_e":"metro:bundling:progress","_t":1788419889838,"id":"3","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:progress","_t":1788419889856,"id":"3","progress":0,"total":1,"current":0}
+{"_e":"metro:bundling:failed","_t":1788419889867,"id":"3","message":"Cannot read properties of undefined (reading 'transformFile')","importStack":null,"filename":null,"targetModuleName":null,"originModulePath":null}
