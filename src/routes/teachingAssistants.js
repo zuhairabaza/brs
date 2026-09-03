@@ -24,7 +24,7 @@ router.get('/:id', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post('/', authorize('admin', 'coordinator'), async (req, res, next) => {
+router.post('/', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
   try {
     const campus_id = writeCampusId(req);
     const [id] = await db('teaching_assistants').insert({ ...req.body, campus_id });
@@ -32,7 +32,7 @@ router.post('/', authorize('admin', 'coordinator'), async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.put('/:id', authorize('admin', 'coordinator'), async (req, res, next) => {
+router.put('/:id', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
   try {
     if (req.body.campus_id && !assertCampusAllowed(req, req.body.campus_id)) {
       return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذا المجمع' });

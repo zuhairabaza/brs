@@ -2,18 +2,23 @@ const express = require('express');
 const router = express.Router();
 const db = require('../config/database');
 const { authorize } = require('../middleware/auth');
-const { readCampusId, assertCampusAllowed } = require('../middleware/campusScope');
+const { readCampusId, readCollegeId, assertCampusAllowed, assertCollegeAllowed } = require('../middleware/campusScope');
 
 router.get('/', async (req, res, next) => {
   try {
     const { cohort_id, in_plan, course_type } = req.query;
     const campusId = readCampusId(req);
+    const collegeId = readCollegeId(req);
     let query = db('teaching_assignments')
       .join('cohorts', 'teaching_assignments.cohort_id', 'cohorts.id')
+      .join('curriculum_plans', 'cohorts.plan_id', 'curriculum_plans.id')
+      .join('departments', 'curriculum_plans.department_id', 'departments.id')
+      .join('levels', 'curriculum_plans.level_id', 'levels.id')
       .leftJoin('campuses', 'cohorts.campus_id', 'campuses.id')
       .join('courses', 'teaching_assignments.course_id', 'courses.id')
-      .select('teaching_assignments.*', 'cohorts.name as cohort_name', 'cohorts.campus_id', 'campuses.name_ar as campus_name', 'courses.name_ar as course_name_ar', 'courses.name_en as course_name_en', 'courses.code as course_code', 'courses.has_lab');
+      .select('teaching_assignments.*', 'cohorts.name as cohort_name', 'cohorts.campus_id', 'campuses.name_ar as campus_name', 'courses.name_ar as course_name_ar', 'courses.name_en as course_name_en', 'courses.code as course_code', 'courses.has_lab', 'departments.name_ar as dept_name_ar', 'departments.code as dept_code', 'levels.level_number', 'levels.code as level_code');
     if (cohort_id) query = query.where('teaching_assignments.cohort_id', cohort_id);
+    if (collegeId) query = query.where('departments.college_id', collegeId);
     if (campusId) query = query.where('cohorts.campus_id', campusId);
     // Restrict to courses present in the cohort's curriculum plan
     if (in_plan === '1' && cohort_id) {
@@ -67,13 +72,21 @@ router.get('/:id', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post('/', authorize('admin', 'coordinator'), async (req, res, next) => {
+router.post('/', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
   try {
     const { instructor_ids, ta_ids, ...assignmentData } = req.body;
-    const cohort = await db('cohorts').where('id', assignmentData.cohort_id).first();
+    const cohort = await db('cohorts')
+      .join('curriculum_plans', 'cohorts.plan_id', 'curriculum_plans.id')
+      .join('departments', 'curriculum_plans.department_id', 'departments.id')
+      .where('cohorts.id', assignmentData.cohort_id)
+      .select('cohorts.*', 'departments.college_id')
+      .first();
     if (!cohort) return res.status(400).json({ error: 'الدفعة غير موجودة' });
     if (!assertCampusAllowed(req, cohort.campus_id)) {
       return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذا المجمع' });
+    }
+    if (!assertCollegeAllowed(req, cohort.college_id)) {
+      return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذه الدفعة' });
     }
     const existing = await db('teaching_assignments')
       .where({ cohort_id: assignmentData.cohort_id, course_id: assignmentData.course_id }).first();
@@ -91,20 +104,36 @@ router.post('/', authorize('admin', 'coordinator'), async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.put('/:id', authorize('admin', 'coordinator'), async (req, res, next) => {
+router.put('/:id', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
   try {
     const { instructor_ids, ta_ids, ...assignmentData } = req.body;
     const existing = await db('teaching_assignments').where('id', req.params.id).first();
     if (existing) {
-      const cohort = await db('cohorts').where('id', existing.cohort_id).first();
+      const cohort = await db('cohorts')
+        .join('curriculum_plans', 'cohorts.plan_id', 'curriculum_plans.id')
+        .join('departments', 'curriculum_plans.department_id', 'departments.id')
+        .where('cohorts.id', existing.cohort_id)
+        .select('cohorts.*', 'departments.college_id')
+        .first();
       if (!assertCampusAllowed(req, cohort && cohort.campus_id)) {
         return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذا المجمع' });
       }
+      if (!assertCollegeAllowed(req, cohort && cohort.college_id)) {
+        return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذه الدفعة' });
+      }
     }
     if (assignmentData.cohort_id) {
-      const newCohort = await db('cohorts').where('id', assignmentData.cohort_id).first();
+      const newCohort = await db('cohorts')
+        .join('curriculum_plans', 'cohorts.plan_id', 'curriculum_plans.id')
+        .join('departments', 'curriculum_plans.department_id', 'departments.id')
+        .where('cohorts.id', assignmentData.cohort_id)
+        .select('cohorts.*', 'departments.college_id')
+        .first();
       if (!assertCampusAllowed(req, newCohort && newCohort.campus_id)) {
         return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذا المجمع' });
+      }
+      if (!assertCollegeAllowed(req, newCohort && newCohort.college_id)) {
+        return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذه الدفعة' });
       }
     }
     await db('teaching_assignments').where('id', req.params.id).update(assignmentData);

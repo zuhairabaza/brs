@@ -1,22 +1,22 @@
 const App = {
   currentRoute: '',
   routes: {
-    'dashboard':    { handler: () => App.showDashboard(),      roles: ['admin', 'coordinator', 'viewer'] },
+    'dashboard':    { handler: () => App.showDashboard(),      roles: ['admin', 'coordinator', 'dean', 'viewer'] },
     'colleges':     { handler: () => CollegesModule.render(),  roles: ['admin'] },
     'campuses':     { handler: () => CampusesModule.render(),  roles: ['admin'] },
-    'courses':      { handler: () => CoursesModule.render(),   roles: ['admin', 'coordinator', 'viewer'] },
-    'plans':        { handler: () => CurriculumPlansModule.render(), roles: ['admin', 'coordinator', 'viewer'] },
-    'cohorts':      { handler: () => CohortsModule.render(),   roles: ['admin', 'coordinator', 'viewer'] },
-    'instructors':  { handler: () => InstructorsModule.render(), roles: ['admin', 'coordinator', 'viewer'] },
-    'assignments':  { handler: () => AssignmentsModule.render(), roles: ['admin', 'coordinator', 'viewer'] },
-    'weekly':       { handler: () => WeeklyEntriesModule.render(), roles: ['admin', 'coordinator', 'viewer'] },
-    'attendance':   { handler: () => AttendanceModule.render(), roles: ['admin', 'coordinator'] },
-    'taAttendance': { handler: () => TaAttendanceModule.render(), roles: ['admin', 'coordinator'] },
-    'schedules':    { handler: () => LectureSchedulesModule.render(), roles: ['admin', 'coordinator'] },
-    'calendar':     { handler: () => AcademicCalendarModule.render(), roles: ['admin', 'coordinator', 'viewer'] },
-    'reports':      { handler: () => ReportsModule.render(), roles: ['admin', 'coordinator', 'viewer'] },
+    'courses':      { handler: () => CoursesModule.render(),   roles: ['admin', 'coordinator', 'dean', 'viewer'] },
+    'plans':        { handler: () => CurriculumPlansModule.render(), roles: ['admin', 'coordinator', 'dean', 'viewer'] },
+    'cohorts':      { handler: () => CohortsModule.render(),   roles: ['admin', 'coordinator', 'dean', 'viewer'] },
+    'instructors':  { handler: () => InstructorsModule.render(), roles: ['admin', 'coordinator', 'dean', 'viewer'] },
+    'assignments':  { handler: () => AssignmentsModule.render(), roles: ['admin', 'coordinator', 'dean', 'viewer'] },
+    'weekly':       { handler: () => WeeklyEntriesModule.render(), roles: ['admin', 'coordinator', 'dean', 'viewer'] },
+    'attendance':   { handler: () => AttendanceModule.render(), roles: ['admin', 'coordinator', 'dean'] },
+    'taAttendance': { handler: () => TaAttendanceModule.render(), roles: ['admin', 'coordinator', 'dean'] },
+    'schedules':    { handler: () => LectureSchedulesModule.render(), roles: ['admin', 'coordinator', 'dean'] },
+    'calendar':     { handler: () => AcademicCalendarModule.render(), roles: ['admin', 'coordinator', 'dean', 'viewer'] },
+    'reports':      { handler: () => ReportsModule.render(), roles: ['admin', 'coordinator', 'dean', 'viewer'] },
     'users':        { handler: () => App.showUsers(),          roles: ['admin'] },
-    'settings':     { handler: () => SettingsModule.render(),  roles: ['admin', 'coordinator', 'viewer'] }
+    'settings':     { handler: () => SettingsModule.render(),  roles: ['admin', 'coordinator', 'dean', 'viewer'] }
   },
 
   init() {
@@ -67,10 +67,10 @@ const App = {
 
     // Sidebar items
     const sidebarItems = [
-      { id: 'assignments', icon: '&#128197;', label: 'تعيين التدريس', hint: 'تعيين الأساتذة والمقررات لكل دفعة', roles: ['admin', 'coordinator'] },
-      { id: 'schedules', icon: '&#128197;', label: 'جداول المحاضرات', hint: 'إدخال جداول المحاضرات الأسبوعية', roles: ['admin', 'coordinator'] },
-      { id: 'attendance', icon: '&#128100;', label: 'المحاضرات', hint: 'متابعة حضور وغياب الأساتذة يومياً', roles: ['admin', 'coordinator'] },
-      { id: 'taAttendance', icon: '&#129333;', label: 'المعامل', hint: 'متابعة حضور وغياب مساعدي التدريس يومياً', roles: ['admin', 'coordinator'] },
+      { id: 'assignments', icon: '&#128197;', label: 'تعيين التدريس', hint: 'تعيين الأساتذة والمقررات لكل دفعة', roles: ['admin', 'coordinator', 'dean'] },
+      { id: 'schedules', icon: '&#128197;', label: 'جداول المحاضرات', hint: 'إدخال جداول المحاضرات الأسبوعية', roles: ['admin', 'coordinator', 'dean'] },
+      { id: 'attendance', icon: '&#128100;', label: 'المحاضرات', hint: 'متابعة حضور وغياب الأساتذة يومياً', roles: ['admin', 'coordinator', 'dean'] },
+      { id: 'taAttendance', icon: '&#129333;', label: 'المعامل', hint: 'متابعة حضور وغياب مساعدي التدريس يومياً', roles: ['admin', 'coordinator', 'dean'] },
       { id: 'settings', icon: '&#9881;&#65039;', label: 'الإعدادات', hint: 'تغيير كلمة المرور وتعديل الاسم الشخصي' }
     ];
 
@@ -109,8 +109,9 @@ const App = {
     const roleLabel = Auth.roleLabel(role);
     const deptInfo = Auth.getDeptCode() ? ` (${Auth.getDeptCode()})` : '';
     const campusInfo = Auth.user && Auth.user.campus_name ? ` &#128204; ${Auth.user.campus_name}` : '';
+    const collegeInfo = Auth.user && Auth.user.college_name ? ` &#127979; ${Auth.user.college_name}` : '';
     document.getElementById('user-display').innerHTML =
-      `<span class="badge bg-light text-dark me-2">${roleLabel}${deptInfo}</span>${Auth.user.full_name}${campusInfo}`;
+      `<span class="badge bg-light text-dark me-2">${roleLabel}${deptInfo}</span>${Auth.user.full_name}${collegeInfo}${campusInfo}`;
   },
 
   navigate() {
@@ -259,6 +260,7 @@ const App = {
                   <option value="">كل الأدوار</option>
                   <option value="admin"${st.role === 'admin' ? ' selected' : ''}>مسؤول النظام</option>
                   <option value="coordinator"${st.role === 'coordinator' ? ' selected' : ''}>منسّق قسم</option>
+                  <option value="dean"${st.role === 'dean' ? ' selected' : ''}>عميد الكلية</option>
                   <option value="viewer"${st.role === 'viewer' ? ' selected' : ''}>مشاهد</option>
                 </select>
               </div>
@@ -361,6 +363,7 @@ const App = {
               <th>الدور</th>
               <th>القسم</th>
               <th>المجمع</th>
+              <th>الكلية</th>
               <th>آخر دخول</th>
               <th class="center">الحالة</th>
               <th class="center" style="width:150px">إجراءات</th>
@@ -386,9 +389,10 @@ const App = {
               </div>
             </div>
           </td>
-          <td><span class="badge bg-${u.role === 'admin' ? 'danger' : u.role === 'coordinator' ? 'warning' : 'secondary'}">${Auth.roleLabel(u.role)}</span></td>
+          <td><span class="badge bg-${u.role === 'admin' ? 'danger' : u.role === 'coordinator' ? 'warning' : u.role === 'dean' ? 'info' : 'secondary'}">${Auth.roleLabel(u.role)}</span></td>
           <td>${u.department_code ? `<span class="um-dept-chip">${App.umEsc(u.department_code)}</span>` : '<span class="text-muted">&mdash;</span>'}</td>
           <td>${u.campus_name ? `<span class="um-dept-chip">${App.umEsc(u.campus_name)}</span>` : '<span class="text-muted">&mdash;</span>'}</td>
+          <td>${u.college_name ? `<span class="um-dept-chip">${App.umEsc(u.college_name)}</span>` : '<span class="text-muted">&mdash;</span>'}</td>
           <td class="small">${lastLogin}</td>
           <td class="center">${u.is_active ? '<span class="badge bg-success">نشط</span>' : '<span class="badge bg-secondary">معطّل</span>'}</td>
           <td class="text-nowrap center">
@@ -415,7 +419,8 @@ const App = {
 
     const rolesMeta = [
       { key: 'admin', color: '#7d3c98', icon: '&#128081;', name: 'مسؤول النظام', desc: 'صلاحية كاملة على جميع أقسام النظام وإدارة المستخدمين' },
-      { key: 'coordinator', color: '#ca6f1e', icon: '&#128203;', name: 'منسّق قسم', desc: 'إدارة البيانات التشغيلية للقسم (تعيين، جداول، حضور، تقارير) دون إدارة المستخدمين أو الكليات' },
+      { key: 'coordinator', color: '#ca6f1e', icon: '&#128203;', name: 'منسّق قسم', desc: 'إدارة البيانات التشغيلية لقسمه ضمن كليته ومجمعه المحددين دون إدارة المستخدمين أو الكليات' },
+      { key: 'dean', color: '#2874a6', icon: '&#127979;', name: 'عميد الكلية', desc: 'إدارة بيانات كليته في جميع المجمعات (تعيين، جداول، حضور، تقارير) دون الوصول لكليات أخرى' },
       { key: 'viewer', color: '#148f77', icon: '&#128065;', name: 'مشاهد', desc: 'عرض واطلاع فقط على البيانات والتقارير' }
     ];
 
@@ -539,7 +544,19 @@ const App = {
     return opts;
   },
 
-  showAddUser() {
+  async collegeOptions(selected) {
+    let opts = '<option value="">بدون كلية</option>';
+    try {
+      const colleges = await API.get('/colleges');
+      for (const c of colleges) {
+        opts += `<option value="${c.id}"${c.id == selected ? ' selected' : ''}>${c.name_ar}</option>`;
+      }
+    } catch (e) { /* ignore */ }
+    return opts;
+  },
+
+  async showAddUser() {
+    const collegeOpts = await App.collegeOptions('');
     const body = `
       <div class="row g-3">
         <div class="col-md-6">
@@ -559,6 +576,7 @@ const App = {
           <select class="form-select" id="um-add-role">
             <option value="viewer">مشاهد</option>
             <option value="coordinator">منسّق قسم</option>
+            <option value="dean">عميد الكلية</option>
             <option value="admin">مسؤول النظام</option>
           </select>
         </div>
@@ -566,6 +584,11 @@ const App = {
           <label class="form-label">المجمع</label>
           <select class="form-select" id="um-add-campus">${App.campusOptions('')}</select>
           <div class="form-text">اختياري - حدد مجمع المنسّق ليكون مقيداً به تلقائياً</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">الكلية</label>
+          <select class="form-select" id="um-add-college">${collegeOpts}</select>
+          <div class="form-text">مطلوب للمنسّق وعميد الكلية - يحدد نطاق بيانات المستخدم</div>
         </div>
         <div class="col-md-6">
           <label class="form-label">رمز القسم</label>
@@ -576,9 +599,10 @@ const App = {
     App.umOpenModal('um-add-modal', '&#10133; إضافة مستخدم جديد', body, 'حفظ المستخدم', 'App.saveUser()');
   },
 
-  showEditUser(id) {
+  async showEditUser(id) {
     const u = App.usersState.users.find(x => x.id == id);
     if (!u) return;
+    const collegeOpts = await App.collegeOptions(u.college_id);
     const body = `
       <input type="hidden" id="um-edit-id" value="${u.id}">
       <div class="um-edit-head">
@@ -599,6 +623,7 @@ const App = {
           <select class="form-select" id="um-edit-role">
             <option value="viewer"${u.role === 'viewer' ? ' selected' : ''}>مشاهد</option>
             <option value="coordinator"${u.role === 'coordinator' ? ' selected' : ''}>منسّق قسم</option>
+            <option value="dean"${u.role === 'dean' ? ' selected' : ''}>عميد الكلية</option>
             <option value="admin"${u.role === 'admin' ? ' selected' : ''}>مسؤول النظام</option>
           </select>
         </div>
@@ -606,6 +631,11 @@ const App = {
           <label class="form-label">المجمع</label>
           <select class="form-select" id="um-edit-campus">${App.campusOptions(u.campus_id)}</select>
           <div class="form-text">اختياري - حدد مجمع المنسّق ليكون مقيداً به تلقائياً</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">الكلية</label>
+          <select class="form-select" id="um-edit-college">${collegeOpts}</select>
+          <div class="form-text">مطلوب للمنسّق وعميد الكلية - يحدد نطاق بيانات المستخدم</div>
         </div>
         <div class="col-md-6">
           <label class="form-label">رمز القسم</label>
@@ -628,7 +658,8 @@ const App = {
       full_name: document.getElementById('um-add-fullname').value.trim(),
       role: document.getElementById('um-add-role').value,
       department_code: document.getElementById('um-add-dept').value.trim() || null,
-      campus_id: document.getElementById('um-add-campus').value || null
+      campus_id: document.getElementById('um-add-campus').value || null,
+      college_id: document.getElementById('um-add-college').value || null
     };
     if (!data.username || !data.password || !data.full_name) { alert('يرجى ملء جميع الحقول الإلزامية المميزة بنجمة'); return; }
     try {
@@ -645,7 +676,8 @@ const App = {
       full_name: document.getElementById('um-edit-fullname').value.trim(),
       role: document.getElementById('um-edit-role').value,
       department_code: document.getElementById('um-edit-dept').value.trim() || null,
-      campus_id: document.getElementById('um-edit-campus').value || null
+      campus_id: document.getElementById('um-edit-campus').value || null,
+      college_id: document.getElementById('um-edit-college').value || null
     };
     const password = document.getElementById('um-edit-password').value;
     if (password) data.password = password;

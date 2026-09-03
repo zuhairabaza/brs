@@ -2,13 +2,30 @@ const express = require('express');
 const router = express.Router();
 const db = require('../config/database');
 const { authorize } = require('../middleware/auth');
-const { readCampusId, assertCampusAllowed } = require('../middleware/campusScope');
+const { readCampusId, readCollegeId, assertCampusAllowed, assertCollegeAllowed } = require('../middleware/campusScope');
 const reportService = require('../services/reportService');
+
+async function getCohortForAssignment(assignment_id) {
+  const assignment = await db('teaching_assignments').where('id', assignment_id).first();
+  if (!assignment) return null;
+  return db('cohorts')
+    .join('curriculum_plans', 'cohorts.plan_id', 'curriculum_plans.id')
+    .join('departments', 'curriculum_plans.department_id', 'departments.id')
+    .where('cohorts.id', assignment.cohort_id)
+    .select('cohorts.*', 'departments.college_id')
+    .first();
+}
+
+function scopeOk(req, cohort) {
+  return assertCampusAllowed(req, cohort && cohort.campus_id) &&
+         assertCollegeAllowed(req, cohort && cohort.college_id);
+}
 
 router.get('/', async (req, res, next) => {
   try {
     const { date, date_from, date_to, cohort_id, assignment_id, college_id, dept_id, level_id, semester, academic_year } = req.query;
     const campusId = readCampusId(req);
+    const collegeId = readCollegeId(req);
     let query = db('instructor_attendance')
       .join('teaching_assignments', 'instructor_attendance.assignment_id', 'teaching_assignments.id')
       .join('courses', 'teaching_assignments.course_id', 'courses.id')
@@ -50,10 +67,8 @@ router.get('/', async (req, res, next) => {
     if (academic_year) query = query.where('cohorts.academic_year', academic_year);
     if (campusId) query = query.where('cohorts.campus_id', campusId);
 
-    // Restrict non-admin users (with a department) to their own department data
-    if (req.user && req.user.role !== 'admin' && req.user.department_code) {
-      query = query.where('departments.code', req.user.department_code);
-    }
+    // College scope: coordinators and deans only see data of their own college
+    if (collegeId) query = query.where('colleges.id', collegeId);
 
     const rows = await query.orderBy('instructor_attendance.date', 'desc').orderBy('cohorts.name', 'asc');
 
@@ -122,16 +137,15 @@ router.get('/by-date/:date', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post('/', authorize('admin', 'coordinator'), async (req, res, next) => {
+router.post('/', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
   try {
     const { assignment_id, date, status, lectures_delivered, notes, has_midterm, has_quiz, has_seminar, has_test } = req.body;
     if (!assignment_id || !date) {
       return res.status(400).json({ error: 'assignment_id and date are required' });
     }
-    const assignment = await db('teaching_assignments').where('id', assignment_id).first();
-    const cohort = assignment ? await db('cohorts').where('id', assignment.cohort_id).first() : null;
-    if (!assertCampusAllowed(req, cohort && cohort.campus_id)) {
-      return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذا المجمع' });
+    const cohort = await getCohortForAssignment(assignment_id);
+    if (!scopeOk(req, cohort)) {
+      return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذا المجمع أو الكلية' });
     }
     const data = {
       assignment_id,
@@ -156,15 +170,14 @@ router.post('/', authorize('admin', 'coordinator'), async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post('/bulk', authorize('admin', 'coordinator'), async (req, res, next) => {
+router.post('/bulk', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
   try {
     const { records, date } = req.body;
     const userId = req.user?.id;
     let saved = 0;
     for (const rec of records) {
-      const assignment = await db('teaching_assignments').where('id', rec.assignment_id).first();
-      const cohort = assignment ? await db('cohorts').where('id', assignment.cohort_id).first() : null;
-      if (!assertCampusAllowed(req, cohort && cohort.campus_id)) continue;
+      const cohort = await getCohortForAssignment(rec.assignment_id);
+      if (!scopeOk(req, cohort)) continue;
       const existing = await db('instructor_attendance')
         .where({ assignment_id: rec.assignment_id, date }).first();
       if (existing) {
@@ -198,14 +211,13 @@ router.post('/bulk', authorize('admin', 'coordinator'), async (req, res, next) =
   } catch (e) { next(e); }
 });
 
-router.put('/:id', authorize('admin', 'coordinator'), async (req, res, next) => {
+router.put('/:id', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
   try {
     const current = await db('instructor_attendance').where('id', req.params.id).first();
     if (current) {
-      const assignment = await db('teaching_assignments').where('id', current.assignment_id).first();
-      const cohort = assignment ? await db('cohorts').where('id', assignment.cohort_id).first() : null;
-      if (!assertCampusAllowed(req, cohort && cohort.campus_id)) {
-        return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذا المجمع' });
+      const cohort = await getCohortForAssignment(current.assignment_id);
+      if (!scopeOk(req, cohort)) {
+        return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذا المجمع أو الكلية' });
       }
     }
     const { status, lectures_delivered, notes, date, has_midterm, has_quiz, has_seminar, has_test } = req.body;
@@ -225,21 +237,20 @@ router.put('/:id', authorize('admin', 'coordinator'), async (req, res, next) => 
   } catch (e) { next(e); }
 });
 
-router.delete('/:id', authorize('admin', 'coordinator'), async (req, res, next) => {
+router.delete('/:id', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
   try {
     const row = await db('instructor_attendance').where('id', req.params.id).first();
     if (!row) return res.status(404).json({ error: 'Not found' });
-    const assignment = await db('teaching_assignments').where('id', row.assignment_id).first();
-    const cohort = assignment ? await db('cohorts').where('id', assignment.cohort_id).first() : null;
-    if (!assertCampusAllowed(req, cohort && cohort.campus_id)) {
-      return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذا المجمع' });
+    const cohort = await getCohortForAssignment(row.assignment_id);
+    if (!scopeOk(req, cohort)) {
+      return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذا المجمع أو الكلية' });
     }
     await db('instructor_attendance').where('id', req.params.id).del();
     res.json({ deleted: true });
   } catch (e) { next(e); }
 });
 
-router.delete('/bulk/:ids', authorize('admin', 'coordinator'), async (req, res, next) => {
+router.delete('/bulk/:ids', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
   try {
     let ids = req.params.ids.split(',').map(Number);
     if (req.user.role === 'coordinator' && req.user.campus_id) {

@@ -2,16 +2,19 @@ const express = require('express');
 const router = express.Router();
 const db = require('../config/database');
 const { authorize } = require('../middleware/auth');
+const { readCollegeId } = require('../middleware/campusScope');
 
 router.get('/', async (req, res, next) => {
   try {
     const { department_id, level_id } = req.query;
+    const collegeId = readCollegeId(req);
     let query = db('curriculum_plans')
       .join('departments', 'curriculum_plans.department_id', 'departments.id')
       .join('levels', 'curriculum_plans.level_id', 'levels.id')
       .select('curriculum_plans.*', 'departments.name_ar as dept_name_ar', 'departments.code as dept_code', 'levels.level_number', 'levels.code as level_code');
     if (department_id) query = query.where('curriculum_plans.department_id', department_id);
     if (level_id) query = query.where('curriculum_plans.level_id', level_id);
+    if (collegeId) query = query.where('departments.college_id', collegeId);
     const rows = await query;
     res.json(rows);
   } catch (e) { next(e); }

@@ -2,12 +2,13 @@ const express = require('express');
 const router = express.Router();
 const db = require('../config/database');
 const { authorize } = require('../middleware/auth');
-const { readCampusId, writeCampusId, assertCampusAllowed } = require('../middleware/campusScope');
+const { readCampusId, writeCampusId, assertCampusAllowed, readCollegeId, assertCollegeAllowed } = require('../middleware/campusScope');
 
 router.get('/', async (req, res, next) => {
   try {
     const { plan_id } = req.query;
     const campusId = readCampusId(req);
+    const collegeId = readCollegeId(req);
     let query = db('cohorts')
       .join('curriculum_plans', 'cohorts.plan_id', 'curriculum_plans.id')
       .join('departments', 'curriculum_plans.department_id', 'departments.id')
@@ -15,6 +16,7 @@ router.get('/', async (req, res, next) => {
       .leftJoin('campuses', 'cohorts.campus_id', 'campuses.id')
       .select('cohorts.*', 'departments.name_ar as dept_name_ar', 'departments.code as dept_code', 'levels.level_number', 'levels.code as level_code', 'campuses.name_ar as campus_name', 'campuses.code as campus_code');
     if (plan_id) query = query.where('cohorts.plan_id', plan_id);
+    if (collegeId) query = query.where('departments.college_id', collegeId);
     if (campusId) query = query.where('cohorts.campus_id', campusId);
     const rows = await query.orderBy('cohorts.campus_id').orderBy('cohorts.name');
     res.json(rows);
@@ -23,8 +25,20 @@ router.get('/', async (req, res, next) => {
 
 router.get('/:id', async (req, res, next) => {
   try {
-    const row = await db('cohorts').where('id', req.params.id).first();
+    const row = await db('cohorts')
+      .join('curriculum_plans', 'cohorts.plan_id', 'curriculum_plans.id')
+      .join('departments', 'curriculum_plans.department_id', 'departments.id')
+      .where('cohorts.id', req.params.id)
+      .select('cohorts.*', 'departments.college_id')
+      .first();
     if (!row) return res.status(404).json({ error: 'Not found' });
+    if (!assertCampusAllowed(req, row.campus_id)) {
+      return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذه الدفعة' });
+    }
+    if (!assertCollegeAllowed(req, row.college_id)) {
+      return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذه الدفعة' });
+    }
+    delete row.college_id;
     res.json(row);
   } catch (e) { next(e); }
 });
@@ -39,9 +53,19 @@ router.get('/:id/schedule', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post('/', authorize('admin', 'coordinator'), async (req, res, next) => {
+router.post('/', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
   try {
     const campus_id = writeCampusId(req);
+    if (req.body.plan_id) {
+      const plan = await db('curriculum_plans')
+        .join('departments', 'curriculum_plans.department_id', 'departments.id')
+        .where('curriculum_plans.id', req.body.plan_id)
+        .select('departments.college_id')
+        .first();
+      if (!assertCollegeAllowed(req, plan && plan.college_id)) {
+        return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذه الخطة' });
+      }
+    }
     const [id] = await db('cohorts').insert({ ...req.body, campus_id });
     // Auto-populate schedule from curriculum plan
     const planCourses = await db('plan_courses').where('plan_id', req.body.plan_id);
@@ -57,8 +81,19 @@ router.post('/', authorize('admin', 'coordinator'), async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.put('/:id', authorize('admin', 'coordinator'), async (req, res, next) => {
+router.put('/:id', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
   try {
+    const current = await db('cohorts').where('id', req.params.id).first();
+    if (current) {
+      const plan = await db('curriculum_plans')
+        .join('departments', 'curriculum_plans.department_id', 'departments.id')
+        .where('curriculum_plans.id', current.plan_id)
+        .select('departments.college_id')
+        .first();
+      if (!assertCollegeAllowed(req, plan && plan.college_id)) {
+        return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذه الدفعة' });
+      }
+    }
     if (req.body.campus_id && !assertCampusAllowed(req, req.body.campus_id)) {
       return res.status(403).json({ error: 'ليس لديك صلاحية للتعامل مع هذا المجمع' });
     }

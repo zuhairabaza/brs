@@ -30,7 +30,7 @@ const CampusesModule = {
       return;
     }
 
-    if (role !== 'admin' && role !== 'viewer') { el.innerHTML = ''; return; }
+    if (role !== 'admin' && role !== 'viewer' && role !== 'dean') { el.innerHTML = ''; return; }
 
     el.className = 'campus-filter ms-2';
     let options = '<option value="">كل المجمعات</option>';

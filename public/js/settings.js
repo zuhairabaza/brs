@@ -5,6 +5,7 @@ const SettingsModule = {
     const roleLabel = Auth.roleLabel(u.role);
     const deptInfo = u.department_code ? `<span class="um-dept-chip">${SettingsModule.esc(u.department_code)}</span>` : '';
     const campusInfo = u.campus_name ? `<span class="um-dept-chip">&#127963; ${SettingsModule.esc(u.campus_name)}</span>` : '';
+    const collegeInfo = u.college_name ? `<span class="um-dept-chip">&#127979; ${SettingsModule.esc(u.college_name)}</span>` : '';
 
     document.getElementById('app-content').innerHTML = `
       <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
@@ -28,7 +29,7 @@ const SettingsModule = {
                   <strong>${SettingsModule.esc(u.full_name)}</strong>
                   <small>@${SettingsModule.esc(u.username)}</small>
                 </div>
-                <span class="badge bg-${u.role === 'admin' ? 'danger' : u.role === 'coordinator' ? 'warning' : 'secondary'}">${roleLabel}</span>
+                <span class="badge bg-${u.role === 'admin' ? 'danger' : u.role === 'coordinator' ? 'warning' : u.role === 'dean' ? 'info' : 'secondary'}">${roleLabel}</span>
               </div>
               <div id="st-profile-alert"></div>
               <div class="mb-3">
@@ -83,6 +84,7 @@ const SettingsModule = {
                   <tr><td class="st-info-label">الدور</td><td>${roleLabel}</td></tr>
                   <tr><td class="st-info-label">القسم</td><td>${deptInfo || '<span class="text-muted">&mdash;</span>'}</td></tr>
                   <tr><td class="st-info-label">المجمع</td><td>${campusInfo || '<span class="text-muted">&mdash;</span>'}</td></tr>
+                  <tr><td class="st-info-label">الكلية</td><td>${collegeInfo || '<span class="text-muted">&mdash;</span>'}</td></tr>
                 </tbody>
               </table>
             </div>
