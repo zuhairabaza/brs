@@ -23,18 +23,33 @@ const LectureSchedulesModule = {
   ],
 
   async render() {
-    const [colleges, departments, cohorts, levels, years] = await Promise.all([
+    const [colleges, departments, cohorts, levels, years, campuses] = await Promise.all([
       API.get('/colleges'),
       API.get('/departments'),
       API.get('/cohorts'),
       API.get('/levels'),
-      API.get('/academic-calendar/years').catch(() => [])
+      API.get('/academic-calendar/years').catch(() => []),
+      API.get('/campuses').catch(() => [])
     ]);
     this.colleges = colleges;
     this.departments = departments;
     this.cohorts = cohorts;
     this.levels = levels;
     this.years = years;
+    this.campuses = campuses;
+
+    const scopedCampusId = Auth.isAdmin() ? '' : Auth.getCampusId();
+    const showCampusFilter = Auth.isAdmin() || !scopedCampusId;
+    const campusFilterHtml = showCampusFilter
+      ? `
+        <div class="col-md-2 col-sm-4">
+          <label class="form-label form-label-sm">المجمع:</label>
+          <select class="form-select form-select-sm" id="ls-campus" onchange="LectureSchedulesModule.onCampusChange()">
+            <option value="">-- المجمع --</option>
+            ${campuses.filter(c => c.is_active).map(c => `<option value="${c.id}">${c.name_ar}</option>`).join('')}
+          </select>
+        </div>`
+      : '';
 
     let html = `
       <div class="d-flex justify-content-between align-items-center mb-3">
@@ -50,6 +65,7 @@ const LectureSchedulesModule = {
       <div class="card mb-3">
         <div class="card-body py-2">
           <div class="row g-2 align-items-end">
+            ${campusFilterHtml}
             <div class="col-md-2 col-sm-4">
               <label class="form-label form-label-sm">العام الدراسي:</label>
               <select class="form-select form-select-sm" id="ls-year" onchange="LectureSchedulesModule.onYearChange()">
@@ -106,6 +122,11 @@ const LectureSchedulesModule = {
     document.getElementById('ls-content').innerHTML = '';
   },
 
+  onCampusChange() {
+    this.updateCohortDropdown();
+    document.getElementById('ls-content').innerHTML = '';
+  },
+
   onCollegeChange() {
     const collegeId = document.getElementById('ls-college').value;
     const deptSel = document.getElementById('ls-dept');
@@ -140,12 +161,17 @@ const LectureSchedulesModule = {
 
   getFilteredCohorts() {
     let filtered = this.cohorts;
+    const scopedCampusId = Auth.isAdmin() ? '' : (Auth.getCampusId() || '');
+    const campusId = document.getElementById('ls-campus')?.value || scopedCampusId;
     const yearId = document.getElementById('ls-year')?.value;
     const collegeId = document.getElementById('ls-college')?.value;
     const deptId = document.getElementById('ls-dept')?.value;
     const levelId = document.getElementById('ls-level')?.value;
     const semester = document.getElementById('ls-semester')?.value;
 
+    if (campusId) {
+      filtered = filtered.filter(c => c.campus_id == campusId);
+    }
     if (yearId) {
       const year = this.years.find(y => y.id == yearId);
       if (year) {
@@ -183,11 +209,26 @@ const LectureSchedulesModule = {
   // Dropdown options built from the cohort's plan courses; courses without a
   // teaching assignment stay visible but disabled
   renderCourseOptions(selectedAssignment) {
+    const cohortId = document.getElementById('ls-cohort')?.value;
+    const cohort = this.cohorts.find(c => c.id == cohortId);
+    const campusId = cohort ? cohort.campus_id : null;
+
     return (this.courseOptions || []).map(o => {
       const val = o.assignment ? o.assignment.id : '';
       const selected = val && val == selectedAssignment ? 'selected' : '';
       const disabled = o.assignment ? '' : 'disabled';
-      return `<option value="${val}" ${selected} ${disabled}>${o.name_en || o.code}${o.assignment ? '' : ' - غير معيّن'}</option>`;
+      let label = o.name_en || o.code;
+      if (o.assignment && campusId) {
+        const instructors = (o.assignment.instructors || [])
+          .filter(i => i.campus_id == campusId);
+        const tas = (o.assignment.tas || [])
+          .filter(t => t.campus_id == campusId);
+        const names = [];
+        instructors.forEach(i => names.push(`${i.title || ''}${i.first_name} ${i.last_name}`));
+        tas.forEach(t => names.push(`${t.title || ''}${t.first_name} ${t.last_name}`));
+        if (names.length) label += ` [${names.join(', ')}]`;
+      }
+      return `<option value="${val}" ${selected} ${disabled}>${label}${o.assignment ? '' : ' - غير معيّن'}</option>`;
     }).join('');
   },
 
@@ -219,16 +260,31 @@ const LectureSchedulesModule = {
     this.courseOptions = planCourses.map(pc => ({
       ...pc,
       assignment: assignments.find(a => a.course_id === pc.course_id) || null
-    }));
+    })).filter(opt => {
+      // Filter by cohort campus: only keep assignments whose instructors/TAs belong to the cohort's campus
+      const a = opt.assignment;
+      if (!a) return true;
+      const campusId = cohort ? cohort.campus_id : null;
+      if (!campusId) return true;
+      const instructors = a.instructors || [];
+      const tas = a.tas || [];
+      // Keep if at least one instructor or TA is from the cohort's campus
+      const hasInstructor = instructors.some(i => i.campus_id == campusId);
+      const hasTA = tas.some(t => t.campus_id == campusId);
+      // Also keep if no instructors/TAs assigned yet (course unassigned)
+      return hasInstructor || hasTA || (instructors.length === 0 && tas.length === 0);
+    });
 
     let schedules = [];
     try {
-      schedules = await API.get(`/lecture-schedules?cohort_id=${cohortId}`);
+      const campusParam = cohort && cohort.campus_id ? `&campus_id=${cohort.campus_id}` : '';
+      schedules = await API.get(`/lecture-schedules?cohort_id=${cohortId}${campusParam}`);
       this.schedules = schedules;
     } catch (e) { schedules = []; }
 
     if (schedules.length > 0) {
       const existingAssignments = this.assignments;
+      const cohortCampus = cohort ? cohort.campus_id : null;
 
       let viewHtml = `
         <div class="d-flex justify-content-between align-items-center mb-2">
@@ -264,13 +320,23 @@ const LectureSchedulesModule = {
             const assign = existingAssignments.find(a => a.id === rec.assignment_id);
             if (assign) {
               const courseName = assign.course_name_en || assign.course_code;
-              const instNames = assign.instructors && assign.instructors.length
-                ? assign.instructors.map(i => `${i.title}${i.first_name} ${i.last_name}`).join(', ')
+              const campusInstructors = cohortCampus
+                ? (assign.instructors || []).filter(i => i.campus_id == cohortCampus)
+                : (assign.instructors || []);
+              const campusTas = cohortCampus
+                ? (assign.tas || []).filter(t => t.campus_id == cohortCampus)
+                : (assign.tas || []);
+              const instNames = campusInstructors.length
+                ? campusInstructors.map(i => `${i.title || ''}${i.first_name} ${i.last_name}`).join(', ')
+                : '';
+              const taNames = campusTas.length
+                ? campusTas.map(t => `${t.title || ''}${t.first_name} ${t.last_name}`).join(', ')
                 : '';
               cellContent = `
                 <div style="font-size:9px;line-height:1.3">
                   <strong>${courseName}</strong>
-                  ${instNames ? `<br><span class="text-muted">${instNames}</span>` : ''}
+                  ${instNames ? `<br><span class="text-muted">&#128104;&#8205;&#127979; ${instNames}</span>` : ''}
+                  ${taNames ? `<br><span class="text-muted">&#128104;&#8205;&#127979; ${taNames}</span>` : ''}
                   ${rec.room ? `<br><small>&#128205; ${rec.room}</small>` : ''}
                 </div>`;
             }
@@ -356,6 +422,9 @@ const LectureSchedulesModule = {
     const cohortId = document.getElementById('ls-cohort')?.value;
     if (!cohortId) { alert('يرجى اختيار دفعة أولاً'); return; }
 
+    const cohort = this.cohorts.find(c => c.id == cohortId);
+    const campusId = cohort ? cohort.campus_id : null;
+
     const assignEls = document.querySelectorAll('.ls-assign');
     const records = [];
 
@@ -373,7 +442,8 @@ const LectureSchedulesModule = {
         day_of_week: day,
         start_time: startTime,
         end_time: endTime,
-        room: roomEl ? roomEl.value : ''
+        room: roomEl ? roomEl.value : '',
+        campus_id: campusId
       });
     });
 

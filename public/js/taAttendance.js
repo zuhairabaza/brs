@@ -3,24 +3,29 @@ const TaAttendanceModule = {
   departments: [],
   cohorts: [],
   levels: [],
+  campuses: [],
   records: [],
   assignments: [],
   mode: 'records',
 
   async render() {
-    const [colleges, departments, cohorts, levels] = await Promise.all([
+    const [colleges, departments, cohorts, levels, campuses] = await Promise.all([
       API.get('/colleges'),
       API.get('/departments'),
       API.get('/cohorts'),
-      API.get('/levels')
+      API.get('/levels'),
+      API.get('/campuses').catch(() => [])
     ]);
     this.colleges = colleges;
     this.departments = departments;
     this.cohorts = cohorts;
     this.levels = levels;
+    this.campuses = campuses;
 
-    // User scope: admin sees all; other users with a department see only their college/department
+    // User scope: admin sees all; other users are scoped by their campus/college/department
     const deptCode = Auth.user?.department_code || null;
+    const campusId = Auth.getCampusId();
+    const collegeId = Auth.getCollegeId();
     let scopedDept = null;
     if (!Auth.isAdmin() && deptCode) {
       scopedDept = departments.find(d => d.code === deptCode) || null;
@@ -29,7 +34,8 @@ const TaAttendanceModule = {
       isAdmin: Auth.isAdmin(),
       deptCode,
       deptId: scopedDept ? scopedDept.id : '',
-      collegeId: scopedDept ? scopedDept.college_id : ''
+      collegeId: (!Auth.isAdmin() && collegeId) ? collegeId : (scopedDept ? scopedDept.college_id : ''),
+      campusId: (!Auth.isAdmin() && campusId) ? campusId : ''
     };
 
     // Current week info from the academic calendar
@@ -40,8 +46,25 @@ const TaAttendanceModule = {
     const weekFrom = this.currentWeekInfo.found ? this.currentWeekInfo.week.date_from : '';
     const weekTo = this.currentWeekInfo.found ? this.currentWeekInfo.week.date_to : new Date().toISOString().split('T')[0];
 
-    const visibleColleges = scopedDept ? colleges.filter(c => c.id == this.scope.collegeId) : colleges;
-    const visibleDepts = scopedDept ? departments.filter(d => d.id == this.scope.deptId) : departments;
+    const visibleColleges = this.scope.collegeId
+      ? colleges.filter(c => c.id == this.scope.collegeId)
+      : colleges;
+    const visibleDepts = this.scope.deptId
+      ? departments.filter(d => d.id == this.scope.deptId)
+      : departments;
+
+    // Campus filter: shown as a dropdown for the admin; auto-bound for scoped users
+    const showCampusFilter = Auth.isAdmin() || !this.scope.campusId;
+    const campusFilterHtml = showCampusFilter
+      ? `
+        <div class="col-md-2 col-sm-4">
+          <label class="form-label form-label-sm">المجمع:</label>
+          <select class="form-select form-select-sm" id="tat-campus" onchange="TaAttendanceModule.onCampusChange()">
+            <option value="">-- المجمع --</option>
+            ${campuses.filter(c => c.is_active).map(c => `<option value="${c.id}">${c.name_ar}</option>`).join('')}
+          </select>
+        </div>`
+      : '';
 
     let html = `
       <div class="d-flex justify-content-between align-items-center mb-3">
@@ -64,6 +87,7 @@ const TaAttendanceModule = {
       <div class="card mb-3">
         <div class="card-body py-2">
           <div class="row g-2 align-items-end">
+            ${campusFilterHtml}
             <div class="col-md-2 col-sm-4">
               <label class="form-label form-label-sm">الكلية:</label>
               <select class="form-select form-select-sm" id="tat-college" onchange="TaAttendanceModule.onCollegeChange()">
@@ -146,14 +170,19 @@ const TaAttendanceModule = {
     this.onFilterChange();
   },
 
+  onCampusChange() {
+    this.onFilterChange();
+  },
+
   onDeptChange() {
     this.onFilterChange();
   },
 
   getFilters() {
     return {
-      college_id: document.getElementById('tat-college')?.value || '',
-      dept_id: document.getElementById('tat-dept')?.value || '',
+      campus_id: document.getElementById('tat-campus')?.value || this.scope.campusId || '',
+      college_id: document.getElementById('tat-college')?.value || this.scope.collegeId || '',
+      dept_id: document.getElementById('tat-dept')?.value || this.scope.deptId || '',
       level_id: document.getElementById('tat-level')?.value || '',
       semester: document.getElementById('tat-semester')?.value || '',
       date_from: document.getElementById('tat-date-from')?.value || '',
@@ -164,6 +193,7 @@ const TaAttendanceModule = {
   buildQueryParams() {
     const f = this.getFilters();
     const params = new URLSearchParams();
+    if (f.campus_id) params.set('campus_id', f.campus_id);
     if (f.college_id) params.set('college_id', f.college_id);
     if (f.dept_id) params.set('dept_id', f.dept_id);
     if (f.level_id) params.set('level_id', f.level_id);
@@ -347,6 +377,25 @@ const TaAttendanceModule = {
       filteredAssignments = await API.get(`/assignments?cohort_id=${cohortId}&in_plan=1&course_type=lab,both`);
     } catch (e) { filteredAssignments = []; }
 
+    const campusId = document.getElementById('tat-campus')?.value || this.scope.campusId || '';
+    const collegeId = document.getElementById('tat-college')?.value || this.scope.collegeId || '';
+    const deptId = document.getElementById('tat-dept')?.value || this.scope.deptId || '';
+
+    if (campusId) {
+      filteredAssignments = filteredAssignments.filter(a => a.campus_id == campusId);
+    }
+    if (collegeId) {
+      const deptIds = this.departments.filter(d => d.college_id == collegeId).map(d => d.id);
+      filteredAssignments = filteredAssignments.filter(a => {
+        const dept = this.departments.find(d => d.code === a.dept_code);
+        return dept && deptIds.includes(dept.id);
+      });
+    }
+    if (deptId) {
+      const dept = this.departments.find(d => d.id == deptId);
+      if (dept) filteredAssignments = filteredAssignments.filter(a => a.dept_code === dept.code);
+    }
+
     let existing = [];
     try {
       existing = await API.get(`/ta-attendance?date=${date}&cohort_id=${cohortId}`);
@@ -438,16 +487,29 @@ const TaAttendanceModule = {
   getFilteredCohorts() {
     let filtered = this.cohorts;
 
-    // Restrict to user's own department for non-admin scoped users
-    if (!this.scope?.isAdmin && this.scope?.deptCode) {
-      filtered = filtered.filter(c => c.dept_code === this.scope.deptCode);
+    // Restrict to user's own campus/college/department for non-admin scoped users
+    if (!this.scope?.isAdmin) {
+      if (this.scope?.deptCode) {
+        filtered = filtered.filter(c => c.dept_code === this.scope.deptCode);
+      }
+      if (this.scope?.collegeId) {
+        const deptCodes = this.departments.filter(d => d.college_id == this.scope.collegeId).map(d => d.code);
+        filtered = filtered.filter(c => deptCodes.includes(c.dept_code));
+      }
+      if (this.scope?.campusId) {
+        filtered = filtered.filter(c => c.campus_id == this.scope.campusId);
+      }
     }
 
-    const collegeId = document.getElementById('tat-college')?.value;
-    const deptId = document.getElementById('tat-dept')?.value;
-    const levelId = document.getElementById('tat-level')?.value;
-    const semester = document.getElementById('tat-semester')?.value;
+    const campusId = document.getElementById('tat-campus')?.value || '';
+    const collegeId = document.getElementById('tat-college')?.value || '';
+    const deptId = document.getElementById('tat-dept')?.value || '';
+    const levelId = document.getElementById('tat-level')?.value || '';
+    const semester = document.getElementById('tat-semester')?.value || '';
 
+    if (campusId) {
+      filtered = filtered.filter(c => c.campus_id == campusId);
+    }
     if (collegeId) {
       const deptCodes = this.departments.filter(d => d.college_id == collegeId).map(d => d.code);
       filtered = filtered.filter(c => deptCodes.includes(c.dept_code));
@@ -495,9 +557,6 @@ const TaAttendanceModule = {
   showAddModal() {
     const today = new Date().toISOString().split('T')[0];
 
-    let cohortOptions = this.getFilteredCohorts()
-      .map(c => `<option value="${c.id}">${cohortLabel(c)}</option>`).join('');
-
     const modal = document.createElement('div');
     modal.id = 'tat-add-modal';
     modal.className = 'modal show d-block';
@@ -511,11 +570,32 @@ const TaAttendanceModule = {
           </div>
           <div class="modal-body">
             <div class="row g-2 mb-3">
+              <div class="col-md-4">
+                <label class="form-label">المجمع:</label>
+                <select class="form-select" id="tat-add-campus" onchange="TaAttendanceModule.onAddFilterChange()">
+                  <option value="">-- المجمع --</option>
+                  ${this.campuses.filter(c => c.is_active).map(c => `<option value="${c.id}" ${this.scope.campusId == c.id ? 'selected' : ''}>${c.name_ar}</option>`).join('')}
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">الكلية:</label>
+                <select class="form-select" id="tat-add-college" onchange="TaAttendanceModule.onAddFilterChange()">
+                  <option value="">-- الكلية --</option>
+                  ${this.colleges.map(c => `<option value="${c.id}" ${this.scope.collegeId == c.id ? 'selected' : ''}>${c.name_ar}</option>`).join('')}
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">القسم:</label>
+                <select class="form-select" id="tat-add-dept" onchange="TaAttendanceModule.onAddFilterChange()">
+                  <option value="">-- القسم --</option>
+                </select>
+              </div>
+            </div>
+            <div class="row g-2 mb-3">
               <div class="col-md-6">
                 <label class="form-label">الدفعة:</label>
                 <select class="form-select" id="tat-add-cohort" onchange="TaAttendanceModule.loadAddAssignments()">
                   <option value="">-- اختر الدفعة --</option>
-                  ${cohortOptions}
                 </select>
               </div>
               <div class="col-md-6">
@@ -552,6 +632,61 @@ const TaAttendanceModule = {
         </div>
       </div>`;
     document.body.appendChild(modal);
+
+    this.updateAddModalDepts();
+    this.updateAddModalCohorts();
+  },
+
+  onAddFilterChange() {
+    this.updateAddModalDepts();
+    this.updateAddModalCohorts();
+  },
+
+  updateAddModalDepts() {
+    const collegeId = document.getElementById('tat-add-college')?.value || '';
+    const deptSel = document.getElementById('tat-add-dept');
+    if (!deptSel) return;
+    if (!collegeId) {
+      deptSel.innerHTML = '<option value="">-- القسم --</option>';
+      return;
+    }
+    const filtered = this.departments.filter(d => d.college_id == collegeId);
+    deptSel.innerHTML = filtered.length
+      ? '<option value="">-- اختر القسم --</option>' + filtered.map(d => `<option value="${d.id}">${d.name_ar} (${d.code})</option>`).join('')
+      : '<option value="">-- لا توجد أقسام --</option>';
+  },
+
+  updateAddModalCohorts() {
+    const campusId = document.getElementById('tat-add-campus')?.value || this.scope.campusId || '';
+    const collegeId = document.getElementById('tat-add-college')?.value || this.scope.collegeId || '';
+    const deptId = document.getElementById('tat-add-dept')?.value || '';
+    const cohortSel = document.getElementById('tat-add-cohort');
+    if (!cohortSel) return;
+
+    let filtered = this.cohorts;
+    if (!this.scope.isAdmin) {
+      if (this.scope.deptCode) {
+        filtered = filtered.filter(c => c.dept_code === this.scope.deptCode);
+      }
+      if (this.scope.campusId) {
+        filtered = filtered.filter(c => c.campus_id == this.scope.campusId);
+      }
+    }
+    if (campusId) {
+      filtered = filtered.filter(c => c.campus_id == campusId);
+    }
+    if (collegeId) {
+      const deptCodes = this.departments.filter(d => d.college_id == collegeId).map(d => d.code);
+      filtered = filtered.filter(c => deptCodes.includes(c.dept_code));
+    }
+    if (deptId) {
+      const dept = this.departments.find(d => d.id == deptId);
+      if (dept) filtered = filtered.filter(c => c.dept_code === dept.code);
+    }
+
+    cohortSel.innerHTML = filtered.length
+      ? '<option value="">-- اختر الدفعة --</option>' + filtered.map(c => `<option value="${c.id}">${cohortLabel(c)}</option>`).join('')
+      : '<option value="">-- لا توجد دفعات --</option>';
   },
 
   async loadAddAssignments() {

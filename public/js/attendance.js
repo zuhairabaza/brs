@@ -4,26 +4,31 @@ const AttendanceModule = {
   cohorts: [],
   instructors: [],
   levels: [],
+  campuses: [],
   records: [],
   assignments: [],
   mode: 'records',
 
   async render() {
-    const [colleges, departments, cohorts, instructors, levels] = await Promise.all([
+    const [colleges, departments, cohorts, instructors, levels, campuses] = await Promise.all([
       API.get('/colleges'),
       API.get('/departments'),
       API.get('/cohorts'),
       API.get('/instructors'),
-      API.get('/levels')
+      API.get('/levels'),
+      API.get('/campuses').catch(() => [])
     ]);
     this.colleges = colleges;
     this.departments = departments;
     this.cohorts = cohorts;
     this.instructors = instructors;
     this.levels = levels;
+    this.campuses = campuses;
 
-    // User scope: admin sees all; other users with a department see only their college/department
+    // User scope: admin sees all; other users are scoped by their campus/college/department
     const deptCode = Auth.user?.department_code || null;
+    const campusId = Auth.getCampusId();
+    const collegeId = Auth.getCollegeId();
     let scopedDept = null;
     if (!Auth.isAdmin() && deptCode) {
       scopedDept = departments.find(d => d.code === deptCode) || null;
@@ -32,7 +37,8 @@ const AttendanceModule = {
       isAdmin: Auth.isAdmin(),
       deptCode,
       deptId: scopedDept ? scopedDept.id : '',
-      collegeId: scopedDept ? scopedDept.college_id : ''
+      collegeId: (!Auth.isAdmin() && collegeId) ? collegeId : (scopedDept ? scopedDept.college_id : ''),
+      campusId: (!Auth.isAdmin() && campusId) ? campusId : ''
     };
 
     // Current week info from the academic calendar
@@ -43,8 +49,25 @@ const AttendanceModule = {
     const weekFrom = this.currentWeekInfo.found ? this.currentWeekInfo.week.date_from : '';
     const weekTo = this.currentWeekInfo.found ? this.currentWeekInfo.week.date_to : new Date().toISOString().split('T')[0];
 
-    const visibleColleges = scopedDept ? colleges.filter(c => c.id == this.scope.collegeId) : colleges;
-    const visibleDepts = scopedDept ? departments.filter(d => d.id == this.scope.deptId) : departments;
+    const visibleColleges = this.scope.collegeId
+      ? colleges.filter(c => c.id == this.scope.collegeId)
+      : colleges;
+    const visibleDepts = this.scope.deptId
+      ? departments.filter(d => d.id == this.scope.deptId)
+      : departments;
+
+    // Campus filter: shown as a dropdown for the admin; auto-bound for scoped users
+    const showCampusFilter = Auth.isAdmin() || !this.scope.campusId;
+    const campusFilterHtml = showCampusFilter
+      ? `
+        <div class="col-md-2 col-sm-4">
+          <label class="form-label form-label-sm">المجمع:</label>
+          <select class="form-select form-select-sm" id="att-campus" onchange="AttendanceModule.onCampusChange()">
+            <option value="">-- المجمع --</option>
+            ${campuses.filter(c => c.is_active).map(c => `<option value="${c.id}">${c.name_ar}</option>`).join('')}
+          </select>
+        </div>`
+      : '';
 
     let html = `
       <div class="d-flex justify-content-between align-items-center mb-3">
@@ -67,6 +90,7 @@ const AttendanceModule = {
       <div class="card mb-3">
         <div class="card-body py-2">
           <div class="row g-2 align-items-end">
+            ${campusFilterHtml}
             <div class="col-md-2 col-sm-4">
               <label class="form-label form-label-sm">الكلية:</label>
               <select class="form-select form-select-sm" id="att-college" onchange="AttendanceModule.onCollegeChange()">
@@ -149,14 +173,19 @@ const AttendanceModule = {
     this.onFilterChange();
   },
 
+  onCampusChange() {
+    this.onFilterChange();
+  },
+
   onDeptChange() {
     this.onFilterChange();
   },
 
   getFilters() {
     return {
-      college_id: document.getElementById('att-college')?.value || '',
-      dept_id: document.getElementById('att-dept')?.value || '',
+      campus_id: document.getElementById('att-campus')?.value || this.scope.campusId || '',
+      college_id: document.getElementById('att-college')?.value || this.scope.collegeId || '',
+      dept_id: document.getElementById('att-dept')?.value || this.scope.deptId || '',
       level_id: document.getElementById('att-level')?.value || '',
       semester: document.getElementById('att-semester')?.value || '',
       date_from: document.getElementById('att-date-from')?.value || '',
@@ -167,6 +196,7 @@ const AttendanceModule = {
   buildQueryParams() {
     const f = this.getFilters();
     const params = new URLSearchParams();
+    if (f.campus_id) params.set('campus_id', f.campus_id);
     if (f.college_id) params.set('college_id', f.college_id);
     if (f.dept_id) params.set('dept_id', f.dept_id);
     if (f.level_id) params.set('level_id', f.level_id);
@@ -344,11 +374,23 @@ const AttendanceModule = {
 
     const cohort = this.cohorts.find(c => c.id == cohortId);
 
-    let filteredAssignments = this.assignments;
-    const collegeId = document.getElementById('att-college')?.value;
-    const deptId = document.getElementById('att-dept')?.value;
+    // Fetch teaching assignments for the selected cohort (only plan courses)
+    let assignments = this.assignments;
+    if (!assignments.some(a => a.cohort_id == cohortId)) {
+      try {
+        assignments = await API.get(`/assignments?cohort_id=${cohortId}&in_plan=1`);
+        this.assignments = assignments;
+      } catch (e) { assignments = []; }
+    }
+    let filteredAssignments = assignments;
+    const collegeId = document.getElementById('att-college')?.value || this.scope.collegeId || '';
+    const deptId = document.getElementById('att-dept')?.value || this.scope.deptId || '';
+    const campusId = document.getElementById('att-campus')?.value || this.scope.campusId || '';
     const levelId = document.getElementById('att-level')?.value;
 
+    if (campusId) {
+      filteredAssignments = filteredAssignments.filter(a => a.campus_id == campusId);
+    }
     if (collegeId) {
       const deptIds = this.departments.filter(d => d.college_id == collegeId).map(d => d.id);
       filteredAssignments = filteredAssignments.filter(a => {
@@ -468,16 +510,29 @@ const AttendanceModule = {
   getFilteredCohorts() {
     let filtered = this.cohorts;
 
-    // Restrict to user's own department for non-admin scoped users
-    if (!this.scope?.isAdmin && this.scope?.deptCode) {
-      filtered = filtered.filter(c => c.dept_code === this.scope.deptCode);
+    // Restrict to user's own campus/college/department for non-admin scoped users
+    if (!this.scope?.isAdmin) {
+      if (this.scope?.deptCode) {
+        filtered = filtered.filter(c => c.dept_code === this.scope.deptCode);
+      }
+      if (this.scope?.collegeId) {
+        const deptCodes = this.departments.filter(d => d.college_id == this.scope.collegeId).map(d => d.code);
+        filtered = filtered.filter(c => deptCodes.includes(c.dept_code));
+      }
+      if (this.scope?.campusId) {
+        filtered = filtered.filter(c => c.campus_id == this.scope.campusId);
+      }
     }
 
-    const collegeId = document.getElementById('att-college')?.value;
-    const deptId = document.getElementById('att-dept')?.value;
-    const levelId = document.getElementById('att-level')?.value;
-    const semester = document.getElementById('att-semester')?.value;
+    const campusId = document.getElementById('att-campus')?.value || '';
+    const collegeId = document.getElementById('att-college')?.value || '';
+    const deptId = document.getElementById('att-dept')?.value || '';
+    const levelId = document.getElementById('att-level')?.value || '';
+    const semester = document.getElementById('att-semester')?.value || '';
 
+    if (campusId) {
+      filtered = filtered.filter(c => c.campus_id == campusId);
+    }
     if (collegeId) {
       const deptCodes = this.departments.filter(d => d.college_id == collegeId).map(d => d.code);
       filtered = filtered.filter(c => deptCodes.includes(c.dept_code));
@@ -533,16 +588,6 @@ const AttendanceModule = {
   showAddModal() {
     const today = new Date().toISOString().split('T')[0];
 
-    let cohortOptions = this.getFilteredCohorts()
-      .map(c => `<option value="${c.id}">${cohortLabel(c)}</option>`).join('');
-
-    let assignmentOptions = '';
-    if (this.assignments.length > 0) {
-      assignmentOptions = this.assignments.map(a =>
-        `<option value="${a.id}">${a.course_name_ar || a.course_name_en} - ${cohortLabel(a)}</option>`
-      ).join('');
-    }
-
     const modal = document.createElement('div');
     modal.id = 'att-add-modal';
     modal.className = 'modal show d-block';
@@ -556,11 +601,32 @@ const AttendanceModule = {
           </div>
           <div class="modal-body">
             <div class="row g-2 mb-3">
+              <div class="col-md-4">
+                <label class="form-label">المجمع:</label>
+                <select class="form-select" id="att-add-campus" onchange="AttendanceModule.onAddFilterChange()">
+                  <option value="">-- المجمع --</option>
+                  ${this.campuses.filter(c => c.is_active).map(c => `<option value="${c.id}" ${this.scope.campusId == c.id ? 'selected' : ''}>${c.name_ar}</option>`).join('')}
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">الكلية:</label>
+                <select class="form-select" id="att-add-college" onchange="AttendanceModule.onAddFilterChange()">
+                  <option value="">-- الكلية --</option>
+                  ${this.colleges.map(c => `<option value="${c.id}" ${this.scope.collegeId == c.id ? 'selected' : ''}>${c.name_ar}</option>`).join('')}
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">القسم:</label>
+                <select class="form-select" id="att-add-dept" onchange="AttendanceModule.onAddFilterChange()">
+                  <option value="">-- القسم --</option>
+                </select>
+              </div>
+            </div>
+            <div class="row g-2 mb-3">
               <div class="col-md-6">
                 <label class="form-label">الدفعة:</label>
                 <select class="form-select" id="att-add-cohort" onchange="AttendanceModule.loadAddAssignments()">
                   <option value="">-- اختر الدفعة --</option>
-                  ${cohortOptions}
                 </select>
               </div>
               <div class="col-md-6">
@@ -623,6 +689,61 @@ const AttendanceModule = {
         </div>
       </div>`;
     document.body.appendChild(modal);
+
+    this.updateAddModalDepts();
+    this.updateAddModalCohorts();
+  },
+
+  onAddFilterChange() {
+    this.updateAddModalDepts();
+    this.updateAddModalCohorts();
+  },
+
+  updateAddModalDepts() {
+    const collegeId = document.getElementById('att-add-college')?.value || '';
+    const deptSel = document.getElementById('att-add-dept');
+    if (!deptSel) return;
+    if (!collegeId) {
+      deptSel.innerHTML = '<option value="">-- القسم --</option>';
+      return;
+    }
+    const filtered = this.departments.filter(d => d.college_id == collegeId);
+    deptSel.innerHTML = filtered.length
+      ? '<option value="">-- اختر القسم --</option>' + filtered.map(d => `<option value="${d.id}">${d.name_ar} (${d.code})</option>`).join('')
+      : '<option value="">-- لا توجد أقسام --</option>';
+  },
+
+  updateAddModalCohorts() {
+    const campusId = document.getElementById('att-add-campus')?.value || this.scope.campusId || '';
+    const collegeId = document.getElementById('att-add-college')?.value || this.scope.collegeId || '';
+    const deptId = document.getElementById('att-add-dept')?.value || '';
+    const cohortSel = document.getElementById('att-add-cohort');
+    if (!cohortSel) return;
+
+    let filtered = this.cohorts;
+    if (!this.scope.isAdmin) {
+      if (this.scope.deptCode) {
+        filtered = filtered.filter(c => c.dept_code === this.scope.deptCode);
+      }
+      if (this.scope.campusId) {
+        filtered = filtered.filter(c => c.campus_id == this.scope.campusId);
+      }
+    }
+    if (campusId) {
+      filtered = filtered.filter(c => c.campus_id == campusId);
+    }
+    if (collegeId) {
+      const deptCodes = this.departments.filter(d => d.college_id == collegeId).map(d => d.code);
+      filtered = filtered.filter(c => deptCodes.includes(c.dept_code));
+    }
+    if (deptId) {
+      const dept = this.departments.find(d => d.id == deptId);
+      if (dept) filtered = filtered.filter(c => c.dept_code === dept.code);
+    }
+
+    cohortSel.innerHTML = filtered.length
+      ? '<option value="">-- اختر الدفعة --</option>' + filtered.map(c => `<option value="${c.id}">${cohortLabel(c)}</option>`).join('')
+      : '<option value="">-- لا توجد دفعات --</option>';
   },
 
   async loadAddAssignments() {

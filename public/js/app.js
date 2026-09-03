@@ -106,12 +106,7 @@ const App = {
       new bootstrap.Tooltip(el);
     });
 
-    const roleLabel = Auth.roleLabel(role);
-    const deptInfo = Auth.getDeptCode() ? ` (${Auth.getDeptCode()})` : '';
-    const campusInfo = Auth.user && Auth.user.campus_name ? ` &#128204; ${Auth.user.campus_name}` : '';
-    const collegeInfo = Auth.user && Auth.user.college_name ? ` &#127979; ${Auth.user.college_name}` : '';
-    document.getElementById('user-display').innerHTML =
-      `<span class="badge bg-light text-dark me-2">${roleLabel}${deptInfo}</span>${Auth.user.full_name}${collegeInfo}${campusInfo}`;
+    document.getElementById('user-display').innerHTML = `${Auth.user.full_name}`;
   },
 
   navigate() {

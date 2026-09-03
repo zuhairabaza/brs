@@ -23,7 +23,6 @@ router.get('/', async (req, res, next) => {
     // Restrict to courses present in the cohort's curriculum plan
     if (in_plan === '1' && cohort_id) {
       query = query
-        .join('curriculum_plans', 'cohorts.plan_id', 'curriculum_plans.id')
         .join('plan_courses', function() {
           this.on('plan_courses.plan_id', 'curriculum_plans.id')
               .andOn('plan_courses.course_id', 'teaching_assignments.course_id');
