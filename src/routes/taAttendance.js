@@ -137,7 +137,7 @@ router.get('/by-date/:date', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post('/', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
+router.post('/', authorize('admin', 'coordinator', 'dean', 'supervisor'), async (req, res, next) => {
   try {
     const { assignment_id, date, status, notes } = req.body;
     if (!assignment_id || !date) {
@@ -165,7 +165,7 @@ router.post('/', authorize('admin', 'coordinator', 'dean'), async (req, res, nex
   } catch (e) { next(e); }
 });
 
-router.post('/bulk', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
+router.post('/bulk', authorize('admin', 'coordinator', 'dean', 'supervisor'), async (req, res, next) => {
   try {
     const { records, date } = req.body;
     const userId = req.user?.id;
@@ -196,7 +196,7 @@ router.post('/bulk', authorize('admin', 'coordinator', 'dean'), async (req, res,
   } catch (e) { next(e); }
 });
 
-router.put('/:id', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
+router.put('/:id', authorize('admin', 'coordinator', 'dean', 'supervisor'), async (req, res, next) => {
   try {
     const current = await db('ta_attendance').where('id', req.params.id).first();
     if (current) {
@@ -217,7 +217,7 @@ router.put('/:id', authorize('admin', 'coordinator', 'dean'), async (req, res, n
   } catch (e) { next(e); }
 });
 
-router.delete('/:id', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
+router.delete('/:id', authorize('admin', 'coordinator', 'dean', 'supervisor'), async (req, res, next) => {
   try {
     const row = await db('ta_attendance').where('id', req.params.id).first();
     if (!row) return res.status(404).json({ error: 'Not found' });
@@ -230,10 +230,10 @@ router.delete('/:id', authorize('admin', 'coordinator', 'dean'), async (req, res
   } catch (e) { next(e); }
 });
 
-router.delete('/bulk/:ids', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
+router.delete('/bulk/:ids', authorize('admin', 'coordinator', 'dean', 'supervisor'), async (req, res, next) => {
   try {
     let ids = req.params.ids.split(',').map(Number);
-    if (req.user.role === 'coordinator' && req.user.campus_id) {
+    if ((req.user.role === 'coordinator' || req.user.role === 'supervisor') && req.user.campus_id) {
       const scopedRows = await db('ta_attendance')
         .join('teaching_assignments', 'ta_attendance.assignment_id', 'teaching_assignments.id')
         .join('cohorts', 'teaching_assignments.cohort_id', 'cohorts.id')

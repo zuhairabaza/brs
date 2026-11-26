@@ -50,7 +50,7 @@ router.get('/:id', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post('/', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
+router.post('/', authorize('admin', 'coordinator', 'dean', 'supervisor'), async (req, res, next) => {
   try {
     const cohort = await getCohortForAssignment(req.body.assignment_id);
     if (!scopeOk(req, cohort)) {
@@ -67,7 +67,7 @@ router.post('/', authorize('admin', 'coordinator', 'dean'), async (req, res, nex
   } catch (e) { next(e); }
 });
 
-router.put('/:id', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
+router.put('/:id', authorize('admin', 'coordinator', 'dean', 'supervisor'), async (req, res, next) => {
   try {
     const current = await db('weekly_entries').where('id', req.params.id).first();
     if (current) {
@@ -81,10 +81,10 @@ router.put('/:id', authorize('admin', 'coordinator', 'dean'), async (req, res, n
   } catch (e) { next(e); }
 });
 
-router.post('/copy/:fromPeriodId/:toPeriodId', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
+router.post('/copy/:fromPeriodId/:toPeriodId', authorize('admin', 'coordinator', 'dean', 'supervisor'), async (req, res, next) => {
   try {
     let sourceEntries = await db('weekly_entries').where('period_id', req.params.fromPeriodId);
-    if (req.user.role === 'coordinator' && req.user.campus_id) {
+    if ((req.user.role === 'coordinator' || req.user.role === 'supervisor') && req.user.campus_id) {
       const assignments = await db('teaching_assignments')
         .join('cohorts', 'teaching_assignments.cohort_id', 'cohorts.id')
         .where('cohorts.campus_id', req.user.campus_id)
@@ -118,7 +118,7 @@ router.post('/copy/:fromPeriodId/:toPeriodId', authorize('admin', 'coordinator',
   } catch (e) { next(e); }
 });
 
-router.delete('/:id', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
+router.delete('/:id', authorize('admin', 'coordinator', 'dean', 'supervisor'), async (req, res, next) => {
   try {
     const current = await db('weekly_entries').where('id', req.params.id).first();
     if (current) {

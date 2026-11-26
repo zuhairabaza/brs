@@ -588,6 +588,46 @@ const AttendanceModule = {
   showAddModal() {
     const today = new Date().toISOString().split('T')[0];
 
+    const isAdmin = Auth.isAdmin();
+    const scopedCampusId = this.scope.campusId;
+    const scopedCollegeId = this.scope.collegeId;
+    const scopedDeptCode = this.scope.deptCode;
+    const scopedCampus = this.campuses.find(c => c.id == scopedCampusId);
+    const scopedCollege = this.colleges.find(c => c.id == scopedCollegeId);
+    const scopedDept = this.departments.find(d => d.code === scopedDeptCode);
+
+    // Admin: full dropdowns for campus/college.
+    // Other users: fixed to their own campus/college (read-only), only the dept is selectable.
+    const campusFieldHtml = isAdmin
+      ? `
+        <select class="form-select" id="att-add-campus" onchange="AttendanceModule.onAddFilterChange()">
+          <option value="">-- المجمع --</option>
+          ${this.campuses.filter(c => c.is_active).map(c => `<option value="${c.id}">${c.name_ar}</option>`).join('')}
+        </select>`
+      : `
+        <input type="hidden" id="att-add-campus" value="${scopedCampusId || ''}">
+        <input type="text" class="form-control" value="${scopedCampus ? scopedCampus.name_ar : ''}" readonly>`;
+
+    const collegeFieldHtml = isAdmin
+      ? `
+        <select class="form-select" id="att-add-college" onchange="AttendanceModule.onAddFilterChange()">
+          <option value="">-- الكلية --</option>
+          ${this.colleges.map(c => `<option value="${c.id}">${c.name_ar}</option>`).join('')}
+        </select>`
+      : `
+        <input type="hidden" id="att-add-college" value="${scopedCollegeId || ''}">
+        <input type="text" class="form-control" value="${scopedCollege ? scopedCollege.name_ar : ''}" readonly>`;
+
+    // Department selector: fixed for a scoped department user, otherwise a selectable list.
+    const deptFieldHtml = !isAdmin && scopedDeptCode && scopedDept
+      ? `
+        <input type="hidden" id="att-add-dept" value="${scopedDept.id}">
+        <input type="text" class="form-control" value="${scopedDept.name_ar} (${scopedDept.code})" readonly>`
+      : `
+        <select class="form-select" id="att-add-dept" onchange="AttendanceModule.onAddFilterChange()">
+          <option value="">-- القسم --</option>
+        </select>`;
+
     const modal = document.createElement('div');
     modal.id = 'att-add-modal';
     modal.className = 'modal show d-block';
@@ -603,23 +643,15 @@ const AttendanceModule = {
             <div class="row g-2 mb-3">
               <div class="col-md-4">
                 <label class="form-label">المجمع:</label>
-                <select class="form-select" id="att-add-campus" onchange="AttendanceModule.onAddFilterChange()">
-                  <option value="">-- المجمع --</option>
-                  ${this.campuses.filter(c => c.is_active).map(c => `<option value="${c.id}" ${this.scope.campusId == c.id ? 'selected' : ''}>${c.name_ar}</option>`).join('')}
-                </select>
+                ${campusFieldHtml}
               </div>
               <div class="col-md-4">
                 <label class="form-label">الكلية:</label>
-                <select class="form-select" id="att-add-college" onchange="AttendanceModule.onAddFilterChange()">
-                  <option value="">-- الكلية --</option>
-                  ${this.colleges.map(c => `<option value="${c.id}" ${this.scope.collegeId == c.id ? 'selected' : ''}>${c.name_ar}</option>`).join('')}
-                </select>
+                ${collegeFieldHtml}
               </div>
               <div class="col-md-4">
                 <label class="form-label">القسم:</label>
-                <select class="form-select" id="att-add-dept" onchange="AttendanceModule.onAddFilterChange()">
-                  <option value="">-- القسم --</option>
-                </select>
+                ${deptFieldHtml}
               </div>
             </div>
             <div class="row g-2 mb-3">
@@ -703,6 +735,8 @@ const AttendanceModule = {
     const collegeId = document.getElementById('att-add-college')?.value || '';
     const deptSel = document.getElementById('att-add-dept');
     if (!deptSel) return;
+    // A fixed dept (scoped department user) is rendered as a read-only input, not a select.
+    if (deptSel.tagName !== 'SELECT') return;
     if (!collegeId) {
       deptSel.innerHTML = '<option value="">-- القسم --</option>';
       return;

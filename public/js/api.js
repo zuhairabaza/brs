@@ -35,7 +35,7 @@ const API = {
   async post(url, data) {
     const campusId = Auth.currentCampusId();
     let body = data || {};
-    if (campusId && Auth.user && Auth.user.role !== 'coordinator') {
+    if (campusId && !Auth.isScoped()) {
       body = { ...body, campus_id: campusId };
     }
     return this.request('POST', url, body);

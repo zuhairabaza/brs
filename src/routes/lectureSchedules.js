@@ -22,8 +22,8 @@ function scopeOk(req, cohort) {
 
 router.get('/', async (req, res, next) => {
   try {
-    const { assignment_id, cohort_id, day_of_week, campus_id } = req.query;
-    const campusId = campus_id || readCampusId(req);
+    const { assignment_id, cohort_id, day_of_week } = req.query;
+    const campusId = readCampusId(req);
     const collegeId = readCollegeId(req);
     let query = db('lecture_schedules')
       .leftJoin('campuses', 'lecture_schedules.campus_id', 'campuses.id')
@@ -49,8 +49,8 @@ router.get('/', async (req, res, next) => {
     if (day_of_week) query = query.where('lecture_schedules.day_of_week', day_of_week);
     if (collegeId) query = query.where('departments.college_id', collegeId);
     if (campusId) {
-      query = query.where(function() {
-        this.where('cohorts.campus_id', campusId).orWhere('lecture_schedules.campus_id', campusId);
+      query = query.where(builder => {
+        builder.where('cohorts.campus_id', campusId).orWhere('lecture_schedules.campus_id', campusId);
       });
     }
 
@@ -84,7 +84,7 @@ router.get('/:id', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post('/', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
+router.post('/', authorize('admin', 'coordinator', 'dean', 'supervisor'), async (req, res, next) => {
   try {
     const { assignment_id, day_of_week, start_time, end_time, room, campus_id } = req.body;
     if (!assignment_id || !day_of_week || !start_time || !end_time) {
@@ -107,7 +107,7 @@ router.post('/', authorize('admin', 'coordinator', 'dean'), async (req, res, nex
   } catch (e) { next(e); }
 });
 
-router.post('/bulk', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
+router.post('/bulk', authorize('admin', 'coordinator', 'dean', 'supervisor'), async (req, res, next) => {
   try {
     const { records } = req.body;
     if (!records || !Array.isArray(records)) {
@@ -141,7 +141,7 @@ router.post('/bulk', authorize('admin', 'coordinator', 'dean'), async (req, res,
   } catch (e) { next(e); }
 });
 
-router.put('/:id', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
+router.put('/:id', authorize('admin', 'coordinator', 'dean', 'supervisor'), async (req, res, next) => {
   try {
     const { assignment_id, day_of_week, start_time, end_time, room, campus_id } = req.body;
     const current = await db('lecture_schedules').where('id', req.params.id).first();
@@ -164,7 +164,7 @@ router.put('/:id', authorize('admin', 'coordinator', 'dean'), async (req, res, n
   } catch (e) { next(e); }
 });
 
-router.delete('/:id', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
+router.delete('/:id', authorize('admin', 'coordinator', 'dean', 'supervisor'), async (req, res, next) => {
   try {
     const row = await db('lecture_schedules').where('id', req.params.id).first();
     if (!row) return res.status(404).json({ error: 'Not found' });
@@ -177,10 +177,10 @@ router.delete('/:id', authorize('admin', 'coordinator', 'dean'), async (req, res
   } catch (e) { next(e); }
 });
 
-router.delete('/bulk/:ids', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
+router.delete('/bulk/:ids', authorize('admin', 'coordinator', 'dean', 'supervisor'), async (req, res, next) => {
   try {
     let ids = req.params.ids.split(',').map(Number);
-    if (req.user.role === 'coordinator' && req.user.campus_id) {
+    if ((req.user.role === 'coordinator' || req.user.role === 'supervisor') && req.user.campus_id) {
       const scopedRows = await db('lecture_schedules')
         .join('teaching_assignments', 'lecture_schedules.assignment_id', 'teaching_assignments.id')
         .join('cohorts', 'teaching_assignments.cohort_id', 'cohorts.id')

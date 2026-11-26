@@ -71,7 +71,7 @@ router.get('/:id', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post('/', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
+router.post('/', authorize('admin', 'coordinator', 'dean', 'supervisor'), async (req, res, next) => {
   try {
     const { instructor_ids, ta_ids, ...assignmentData } = req.body;
     const cohort = await db('cohorts')
@@ -103,7 +103,7 @@ router.post('/', authorize('admin', 'coordinator', 'dean'), async (req, res, nex
   } catch (e) { next(e); }
 });
 
-router.put('/:id', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
+router.put('/:id', authorize('admin', 'coordinator', 'dean', 'supervisor'), async (req, res, next) => {
   try {
     const { instructor_ids, ta_ids, ...assignmentData } = req.body;
     const existing = await db('teaching_assignments').where('id', req.params.id).first();

@@ -18,14 +18,14 @@ router.get('/:id', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post('/', authorize('admin', 'coordinator'), async (req, res, next) => {
+router.post('/', authorize('admin', 'coordinator', 'supervisor'), async (req, res, next) => {
   try {
     const [id] = await db('levels').insert(req.body);
     res.json({ id, ...req.body });
   } catch (e) { next(e); }
 });
 
-router.put('/:id', authorize('admin', 'coordinator'), async (req, res, next) => {
+router.put('/:id', authorize('admin', 'coordinator', 'supervisor'), async (req, res, next) => {
   try {
     await db('levels').where('id', req.params.id).update(req.body);
     res.json({ id: Number(req.params.id), ...req.body });

@@ -36,14 +36,14 @@ router.get('/by-college/:collegeId', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post('/', authorize('admin', 'coordinator'), async (req, res, next) => {
+router.post('/', authorize('admin', 'coordinator', 'supervisor'), async (req, res, next) => {
   try {
     const [id] = await db('departments').insert(req.body);
     res.json({ id, ...req.body });
   } catch (e) { next(e); }
 });
 
-router.put('/:id', authorize('admin', 'coordinator'), async (req, res, next) => {
+router.put('/:id', authorize('admin', 'coordinator', 'supervisor'), async (req, res, next) => {
   try {
     await db('departments').where('id', req.params.id).update(req.body);
     res.json({ id: Number(req.params.id), ...req.body });

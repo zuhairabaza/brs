@@ -1,22 +1,22 @@
 const App = {
   currentRoute: '',
   routes: {
-    'dashboard':    { handler: () => App.showDashboard(),      roles: ['admin', 'coordinator', 'dean', 'viewer'] },
+    'dashboard':    { handler: () => App.showDashboard(),      roles: ['admin', 'coordinator', 'dean', 'supervisor', 'viewer'] },
     'colleges':     { handler: () => CollegesModule.render(),  roles: ['admin'] },
     'campuses':     { handler: () => CampusesModule.render(),  roles: ['admin'] },
-    'courses':      { handler: () => CoursesModule.render(),   roles: ['admin', 'coordinator', 'dean', 'viewer'] },
-    'plans':        { handler: () => CurriculumPlansModule.render(), roles: ['admin', 'coordinator', 'dean', 'viewer'] },
-    'cohorts':      { handler: () => CohortsModule.render(),   roles: ['admin', 'coordinator', 'dean', 'viewer'] },
-    'instructors':  { handler: () => InstructorsModule.render(), roles: ['admin', 'coordinator', 'dean', 'viewer'] },
-    'assignments':  { handler: () => AssignmentsModule.render(), roles: ['admin', 'coordinator', 'dean', 'viewer'] },
-    'weekly':       { handler: () => WeeklyEntriesModule.render(), roles: ['admin', 'coordinator', 'dean', 'viewer'] },
-    'attendance':   { handler: () => AttendanceModule.render(), roles: ['admin', 'coordinator', 'dean'] },
-    'taAttendance': { handler: () => TaAttendanceModule.render(), roles: ['admin', 'coordinator', 'dean'] },
-    'schedules':    { handler: () => LectureSchedulesModule.render(), roles: ['admin', 'coordinator', 'dean'] },
-    'calendar':     { handler: () => AcademicCalendarModule.render(), roles: ['admin', 'coordinator', 'dean', 'viewer'] },
-    'reports':      { handler: () => ReportsModule.render(), roles: ['admin', 'coordinator', 'dean', 'viewer'] },
+    'courses':      { handler: () => CoursesModule.render(),   roles: ['admin', 'coordinator', 'dean', 'supervisor', 'viewer'] },
+    'plans':        { handler: () => CurriculumPlansModule.render(), roles: ['admin', 'coordinator', 'dean', 'supervisor', 'viewer'] },
+    'cohorts':      { handler: () => CohortsModule.render(),   roles: ['admin', 'coordinator', 'dean', 'supervisor', 'viewer'] },
+    'instructors':  { handler: () => InstructorsModule.render(), roles: ['admin', 'coordinator', 'dean', 'supervisor', 'viewer'] },
+    'assignments':  { handler: () => AssignmentsModule.render(), roles: ['admin', 'coordinator', 'dean', 'supervisor', 'viewer'] },
+    'weekly':       { handler: () => WeeklyEntriesModule.render(), roles: ['admin', 'coordinator', 'dean', 'supervisor', 'viewer'] },
+    'attendance':   { handler: () => AttendanceModule.render(), roles: ['admin', 'coordinator', 'dean', 'supervisor'] },
+    'taAttendance': { handler: () => TaAttendanceModule.render(), roles: ['admin', 'coordinator', 'dean', 'supervisor'] },
+    'schedules':    { handler: () => LectureSchedulesModule.render(), roles: ['admin', 'coordinator', 'dean', 'supervisor'] },
+    'calendar':     { handler: () => AcademicCalendarModule.render(), roles: ['admin', 'coordinator', 'dean', 'supervisor', 'viewer'] },
+    'reports':      { handler: () => ReportsModule.render(), roles: ['admin', 'coordinator', 'dean', 'supervisor', 'viewer'] },
     'users':        { handler: () => App.showUsers(),          roles: ['admin'] },
-    'settings':     { handler: () => SettingsModule.render(),  roles: ['admin', 'coordinator', 'dean', 'viewer'] }
+    'settings':     { handler: () => SettingsModule.render(),  roles: ['admin', 'coordinator', 'dean', 'supervisor', 'viewer'] }
   },
 
   init() {
@@ -67,10 +67,10 @@ const App = {
 
     // Sidebar items
     const sidebarItems = [
-      { id: 'assignments', icon: '&#128197;', label: 'تعيين التدريس', hint: 'تعيين الأساتذة والمقررات لكل دفعة', roles: ['admin', 'coordinator', 'dean'] },
-      { id: 'schedules', icon: '&#128197;', label: 'جداول المحاضرات', hint: 'إدخال جداول المحاضرات الأسبوعية', roles: ['admin', 'coordinator', 'dean'] },
-      { id: 'attendance', icon: '&#128100;', label: 'المحاضرات', hint: 'متابعة حضور وغياب الأساتذة يومياً', roles: ['admin', 'coordinator', 'dean'] },
-      { id: 'taAttendance', icon: '&#129333;', label: 'المعامل', hint: 'متابعة حضور وغياب مساعدي التدريس يومياً', roles: ['admin', 'coordinator', 'dean'] },
+      { id: 'assignments', icon: '&#128197;', label: 'تعيين التدريس', hint: 'تعيين الأساتذة والمقررات لكل دفعة', roles: ['admin', 'coordinator', 'dean', 'supervisor'] },
+      { id: 'schedules', icon: '&#128197;', label: 'جداول المحاضرات', hint: 'إدخال جداول المحاضرات الأسبوعية', roles: ['admin', 'coordinator', 'dean', 'supervisor'] },
+      { id: 'attendance', icon: '&#128100;', label: 'المحاضرات', hint: 'متابعة حضور وغياب الأساتذة يومياً', roles: ['admin', 'coordinator', 'dean', 'supervisor'] },
+      { id: 'taAttendance', icon: '&#129333;', label: 'المعامل', hint: 'متابعة حضور وغياب مساعدي التدريس يومياً', roles: ['admin', 'coordinator', 'dean', 'supervisor'] },
       { id: 'settings', icon: '&#9881;&#65039;', label: 'الإعدادات', hint: 'تغيير كلمة المرور وتعديل الاسم الشخصي' }
     ];
 
@@ -135,7 +135,7 @@ const App = {
       { icon: '&#128218;', label: 'المقررات', stat: 'stat-courses', color: '#1e8449', bg: 'linear-gradient(135deg,#1e8449,#27ae60)' },
       { icon: '&#127979;', label: 'الدفعات', stat: 'stat-cohorts', color: '#0b5345', bg: 'linear-gradient(135deg,#0b5345,#148f77)' },
       { icon: '&#128105;&#8205;&#127979;', label: 'الأساتذة', stat: 'stat-instructors', color: '#7d6608', bg: 'linear-gradient(135deg,#7d6608,#9c640c)' },
-      { icon: '&#128197;', label: 'الإدخال الأسبوعي', stat: 'stat-weekly', color: '#6c3483', bg: 'linear-gradient(135deg,#6c3483,#8e44ad)', route: 'weekly', roles: ['admin','coordinator'] },
+      { icon: '&#128197;', label: 'الإدخال الأسبوعي', stat: 'stat-weekly', color: '#6c3483', bg: 'linear-gradient(135deg,#6c3483,#8e44ad)', route: 'weekly', roles: ['admin','coordinator','supervisor'] },
       { icon: '&#128467;', label: 'التقويم الدراسي', stat: 'stat-calendar', color: '#0e6655', bg: 'linear-gradient(135deg,#0e6655,#16a085)', route: 'calendar' },
       { icon: '&#128196;', label: 'التقارير', stat: 'stat-reports', color: '#922b21', bg: 'linear-gradient(135deg,#922b21,#c0392b)', route: 'reports' },
       { icon: '&#128203;', label: 'الخطط الدراسية', stat: 'stat-plans', color: '#1b4f72', bg: 'linear-gradient(135deg,#1b4f72,#2e86c1)', route: 'plans' },
@@ -256,6 +256,7 @@ const App = {
                   <option value="admin"${st.role === 'admin' ? ' selected' : ''}>مسؤول النظام</option>
                   <option value="coordinator"${st.role === 'coordinator' ? ' selected' : ''}>منسّق قسم</option>
                   <option value="dean"${st.role === 'dean' ? ' selected' : ''}>عميد الكلية</option>
+                  <option value="supervisor"${st.role === 'supervisor' ? ' selected' : ''}>مشرف</option>
                   <option value="viewer"${st.role === 'viewer' ? ' selected' : ''}>مشاهد</option>
                 </select>
               </div>
@@ -384,7 +385,7 @@ const App = {
               </div>
             </div>
           </td>
-          <td><span class="badge bg-${u.role === 'admin' ? 'danger' : u.role === 'coordinator' ? 'warning' : u.role === 'dean' ? 'info' : 'secondary'}">${Auth.roleLabel(u.role)}</span></td>
+          <td><span class="badge bg-${u.role === 'admin' ? 'danger' : u.role === 'coordinator' ? 'warning' : u.role === 'dean' ? 'info' : u.role === 'supervisor' ? 'success' : 'secondary'}">${Auth.roleLabel(u.role)}</span></td>
           <td>${u.department_code ? `<span class="um-dept-chip">${App.umEsc(u.department_code)}</span>` : '<span class="text-muted">&mdash;</span>'}</td>
           <td>${u.campus_name ? `<span class="um-dept-chip">${App.umEsc(u.campus_name)}</span>` : '<span class="text-muted">&mdash;</span>'}</td>
           <td>${u.college_name ? `<span class="um-dept-chip">${App.umEsc(u.college_name)}</span>` : '<span class="text-muted">&mdash;</span>'}</td>
@@ -416,6 +417,7 @@ const App = {
       { key: 'admin', color: '#7d3c98', icon: '&#128081;', name: 'مسؤول النظام', desc: 'صلاحية كاملة على جميع أقسام النظام وإدارة المستخدمين' },
       { key: 'coordinator', color: '#ca6f1e', icon: '&#128203;', name: 'منسّق قسم', desc: 'إدارة البيانات التشغيلية لقسمه ضمن كليته ومجمعه المحددين دون إدارة المستخدمين أو الكليات' },
       { key: 'dean', color: '#2874a6', icon: '&#127979;', name: 'عميد الكلية', desc: 'إدارة بيانات كليته في جميع المجمعات (تعيين، جداول، حضور، تقارير) دون الوصول لكليات أخرى' },
+      { key: 'supervisor', color: '#1e8449', icon: '&#128737;', name: 'مشرف', desc: 'إدارة بيانات كل أقسام كليته ضمن مجمع واحد محدد (تعيين، جداول، حضور، تقارير) دون الوصول لمجمعات أو كليات أخرى' },
       { key: 'viewer', color: '#148f77', icon: '&#128065;', name: 'مشاهد', desc: 'عرض واطلاع فقط على البيانات والتقارير' }
     ];
 
@@ -572,6 +574,7 @@ const App = {
             <option value="viewer">مشاهد</option>
             <option value="coordinator">منسّق قسم</option>
             <option value="dean">عميد الكلية</option>
+            <option value="supervisor">مشرف</option>
             <option value="admin">مسؤول النظام</option>
           </select>
         </div>
@@ -619,6 +622,7 @@ const App = {
             <option value="viewer"${u.role === 'viewer' ? ' selected' : ''}>مشاهد</option>
             <option value="coordinator"${u.role === 'coordinator' ? ' selected' : ''}>منسّق قسم</option>
             <option value="dean"${u.role === 'dean' ? ' selected' : ''}>عميد الكلية</option>
+            <option value="supervisor"${u.role === 'supervisor' ? ' selected' : ''}>مشرف</option>
             <option value="admin"${u.role === 'admin' ? ' selected' : ''}>مسؤول النظام</option>
           </select>
         </div>

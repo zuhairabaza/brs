@@ -53,7 +53,7 @@ router.get('/:id/schedule', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post('/', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
+router.post('/', authorize('admin', 'coordinator', 'dean', 'supervisor'), async (req, res, next) => {
   try {
     const campus_id = writeCampusId(req);
     if (req.body.plan_id) {
@@ -81,7 +81,7 @@ router.post('/', authorize('admin', 'coordinator', 'dean'), async (req, res, nex
   } catch (e) { next(e); }
 });
 
-router.put('/:id', authorize('admin', 'coordinator', 'dean'), async (req, res, next) => {
+router.put('/:id', authorize('admin', 'coordinator', 'dean', 'supervisor'), async (req, res, next) => {
   try {
     const current = await db('cohorts').where('id', req.params.id).first();
     if (current) {
@@ -102,7 +102,7 @@ router.put('/:id', authorize('admin', 'coordinator', 'dean'), async (req, res, n
   } catch (e) { next(e); }
 });
 
-router.put('/:id/schedule', authorize('admin', 'coordinator'), async (req, res, next) => {
+router.put('/:id/schedule', authorize('admin', 'coordinator', 'supervisor'), async (req, res, next) => {
   try {
     const { orders } = req.body; // [{ course_id, order_index }]
     for (const item of orders) {

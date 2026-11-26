@@ -21,7 +21,7 @@ const CampusesModule = {
     }
     const role = Auth.getRole();
 
-    if (role === 'coordinator') {
+    if (Auth.isScoped()) {
       const me = this.state.list.find(c => c.id == Auth.getCampusId());
       el.className = 'campus-filter ms-2';
       el.innerHTML = `<span class="campus-lock-badge" title="مجمعك المحدد تلقائياً">

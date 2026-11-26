@@ -38,7 +38,7 @@ router.get('/check-duplicate', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post('/', authorize('admin', 'coordinator'), async (req, res, next) => {
+router.post('/', authorize('admin', 'coordinator', 'supervisor'), async (req, res, next) => {
   try {
     const existing = await db('courses').where('code', req.body.code).first();
     if (existing) {
@@ -49,7 +49,7 @@ router.post('/', authorize('admin', 'coordinator'), async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.put('/:id', authorize('admin', 'coordinator'), async (req, res, next) => {
+router.put('/:id', authorize('admin', 'coordinator', 'supervisor'), async (req, res, next) => {
   try {
     await db('courses').where('id', req.params.id).update(req.body);
     res.json({ id: Number(req.params.id), ...req.body });

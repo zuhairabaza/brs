@@ -85,12 +85,16 @@ const Auth = {
     return this.getRole() === 'dean';
   },
 
+  isSupervisor() {
+    return this.getRole() === 'supervisor';
+  },
+
   isViewer() {
     return this.getRole() === 'viewer';
   },
 
   canWrite() {
-    return this.isAdmin() || this.isCoordinator() || this.isDean();
+    return this.isAdmin() || this.isCoordinator() || this.isDean() || this.isSupervisor();
   },
 
   canDelete() {
@@ -110,7 +114,7 @@ const Auth = {
   },
 
   isScoped() {
-    return this.isCoordinator() && this.getCampusId();
+    return (this.isCoordinator() || this.isSupervisor()) && this.getCampusId();
   },
 
   currentCampusId() {
@@ -125,7 +129,7 @@ const Auth = {
   },
 
   roleLabel(role) {
-    const labels = { admin: 'مسؤول النظام', coordinator: 'منسّق قسم', dean: 'عميد الكلية', viewer: 'مشاهد' };
+    const labels = { admin: 'مسؤول النظام', coordinator: 'منسّق قسم', dean: 'عميد الكلية', supervisor: 'مشرف', viewer: 'مشاهد' };
     return labels[role] || role;
   }
 };

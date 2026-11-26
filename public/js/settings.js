@@ -29,7 +29,7 @@ const SettingsModule = {
                   <strong>${SettingsModule.esc(u.full_name)}</strong>
                   <small>@${SettingsModule.esc(u.username)}</small>
                 </div>
-                <span class="badge bg-${u.role === 'admin' ? 'danger' : u.role === 'coordinator' ? 'warning' : u.role === 'dean' ? 'info' : 'secondary'}">${roleLabel}</span>
+                <span class="badge bg-${u.role === 'admin' ? 'danger' : u.role === 'coordinator' ? 'warning' : u.role === 'dean' ? 'info' : u.role === 'supervisor' ? 'success' : 'secondary'}">${roleLabel}</span>
               </div>
               <div id="st-profile-alert"></div>
               <div class="mb-3">
